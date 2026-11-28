@@ -358,10 +358,11 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         </div>
       </div>
       <div class="cc" style="margin-top:20px;">
-        <div class="ch"><div><div class="ct">📊 Canal de venda e origem dos clientes</div><div class="csb">Canal = Presencial / WhatsApp marcado no PDV (registrado desde 10/10/2026) · Origem = resposta "Como nos conheceu?" na venda · respeita loja e período</div></div></div>
+        <div class="ch"><div><div class="ct">📊 Canal de venda e origem dos clientes</div><div class="csb">Canal = Presencial / WhatsApp marcado no PDV (registrado desde 10/10/2026) · Origem = resposta "Como nos conheceu?" na venda · Veio por = resposta da venda (desde 20/11/2026), mede campanhas com cliente novo e antigo; venda sem resposta não entra no % · respeita loja e período</div></div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
           <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Canal de venda</div><div id="vg-canal"><div class="empty">Carregue os dados</div></div></div>
           <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Como nos conheceu</div><div id="vg-origem"><div class="empty">Carregue os dados</div></div></div>
+          <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Veio por mensagem ou post nosso?</div><div id="vg-veiopor"><div class="empty">Carregue os dados</div></div></div>
         </div>
       </div>
     </div>
@@ -370,7 +371,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
     <div id="sec-financeiro" class="section">
       <!-- 23/10/2026: checklist do que mandar pra contabilidade todo mês (marcações ficam neste navegador) -->
       <div class="cc cc-collapsed" id="cc-contab" style="margin-bottom:20px;">
-        <div class="ch ch-tgl" onclick="toggleCC(this)"><div><div class="ct" id="contab-tit">📤 Fechamento do mês — enviar para a contabilidade</div><div class="csb" id="contab-sub">—</div></div><span class="cc-tgl">▾</span></div>
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct" id="contab-tit">📤 Fechamento do mês — enviar para a contabilidade</div><div class="csb" id="contab-sub">—</div></div><span class="cc-tgl">▾</span></div>
         <div class="cc-body"><div id="contab-lst"></div></div>
       </div>
       <div class="kgrid">
@@ -379,19 +380,23 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         <div class="kpi dk"><div class="ki">📊</div><div class="kl">Lucro líquido</div><div class="kv" id="fin-lucro" style="font-size:22px;">—</div><div class="ks" id="fin-lucro-sub">receita − despesas</div></div>
         <div class="kpi go"><div class="ki">📉</div><div class="kl">Margem</div><div class="kv go" id="fin-margem">—</div><div class="ks">lucro / receita</div></div>
       </div>
-      <div class="cc" style="margin-bottom:20px;">
-        <div class="ch"><div><div class="ct">Fluxo de caixa diário</div><div class="csb">Entradas, saídas e saldo acumulado</div></div><div class="cleg" id="fluxo-leg"></div></div>
-        <div style="height:200px;"><canvas id="c-fluxo"></canvas></div>
+      <!-- 27/11/2026: cards do Financeiro começam recolhidos (Jax abre o que precisar) -->
+      <div class="cc cc-collapsed" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">Fluxo de caixa diário</div><div class="csb">Entradas, saídas e saldo acumulado</div></div><div style="display:flex;gap:10px;align-items:center;"><div class="cleg" id="fluxo-leg"></div><span class="cc-tgl">▾</span></div></div>
+        <div class="cc-body"><div style="height:200px;"><canvas id="c-fluxo"></canvas></div></div>
       </div>
-      <div class="cc" style="margin-bottom:20px;">
-        <div class="ch"><div><div class="ct">Fluxo de caixa — Detalhe diário</div><div class="csb">Entradas, saídas e saldo acumulado, dia a dia — do primeiro lançamento até o consolidado (antigo "Resultado dia a dia")</div></div>
-          <button onclick="exportarDRE()" style="padding:5px 12px;background:var(--vf);color:white;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">⬇ CSV</button>
+      <div class="cc cc-collapsed" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">Fluxo de caixa — Detalhe diário</div><div class="csb">Entradas, saídas e saldo acumulado, dia a dia — do primeiro lançamento até o consolidado (antigo "Resultado dia a dia")</div></div>
+          <button onclick="exportarDRE()" style="padding:5px 12px;background:var(--vf);color:white;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">⬇ CSV</button><span class="cc-tgl">▾</span>
         </div>
-        <div class="tw"><table class="dt">
+        <div class="cc-body"><div class="tw"><table class="dt">
           <thead><tr><th>Data</th><th style="text-align:right;color:var(--vj)">Entradas</th><th style="text-align:right;color:var(--red)">Saídas</th><th style="text-align:right">Resultado</th><th style="text-align:right">Saldo acum.</th></tr></thead>
           <tbody id="tb-dre"></tbody><tfoot id="tf-dre"></tfoot>
-        </table></div>
+        </table></div></div>
       </div>
+      <div class="cc cc-collapsed" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">Despesas — por loja, grupo, categoria e subcategoria</div><div class="csb">4 gráficos de despesas do período</div></div><span class="cc-tgl">▾</span></div>
+        <div class="cc-body">
       <div class="g2" style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">Despesas por Loja</div></div></div><div class="bc" id="ch-desp-loja"><div class="empty">Carregue os dados</div></div></div>
         <div class="cc"><div class="ch"><div><div class="ct">Despesas por Grupo</div><div class="csb">Empresa x Pessoal</div></div></div><div class="bc" id="ch-desp-grp"><div class="empty">Carregue os dados</div></div></div>
@@ -404,32 +409,35 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
           </select>
         </div><div class="bc" id="ch-desp-sub"><div class="empty">Selecione uma categoria</div></div></div>
       </div>
-      <div class="cc" style="margin-bottom:20px;">
-        <div class="ch"><div><div class="ct">DRE — Visão completa</div><div class="csb">Empresa (DRE formal), mês a mês desde jul/2026 · respeita o período e a loja selecionados · clique numa linha com ▸ pra detalhar · valores esmaecidos = meta ou conta ainda não paga (planejado)</div></div>
+        </div>
+      </div>
+      <div class="cc cc-collapsed" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">DRE — Visão completa</div><div class="csb">Empresa (DRE formal), mês a mês desde jul/2026 · respeita o período e a loja selecionados · clique numa linha com ▸ pra detalhar · valores esmaecidos = meta ou conta ainda não paga (planejado)</div></div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <button id="btn-dre-regime" onclick="toggleDreRegime()" title="Caixa = mês em que o dinheiro sai (vencimento). Competência = mês em que a compra foi feita (cartão de crédito entra no mês da compra)." style="padding:5px 10px;background:#fff;color:var(--mid);border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">📅 Por caixa</button>
             <button onclick="toggleDreRegras()" title="Como cada número do DRE é calculado" style="padding:5px 10px;background:#fff;color:var(--mid);border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">ℹ️ Regras</button>
-            <button id="btn-dre-pessoal" onclick="toggleDrePessoal()" style="padding:5px 10px;background:#fff;color:var(--mid);border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">👤 Ver Pessoal</button>
             <select id="meta-cat" class="fi-sm" title="Meta de venda ou orçamento (limite de gasto) de uma categoria" style="font-size:11px;padding:5px 6px;"><option value="">Meta de venda</option><option>Deduções da Receita</option><option>Custos/CMV</option><option>Despesas Operacionais - Administrativas</option><option>Despesas Operacionais - Vendas</option><option>Resultado Financeiro</option></select>
             <input type="month" id="meta-mes" class="fi-sm" style="width:120px;font-size:11px;padding:5px 8px;">
             <input type="number" id="meta-valor" placeholder="R$" class="fi-sm" style="width:90px;font-size:11px;padding:5px 8px;">
             <button onclick="salvarMeta()" style="padding:5px 10px;background:var(--vf);color:white;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;">Salvar</button>
+            <span class="cc-tgl">▾</span>
           </div>
         </div>
-        <div class="csb" style="margin:-6px 0 10px;">Por padrão mostra só as lojas da empresa (Cambuci e Juquiá). Clique em "👤 Ver Pessoal" pra alternar e ver o resumo Pessoal separado.</div>
+        <div class="cc-body">
+        <div class="csb" style="margin:-6px 0 10px;">Só a empresa (lojas do filtro). O Pessoal está no quadro "DRE — Pessoal", logo abaixo.</div>
         <div id="dre-regras" style="display:none;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--dark);">
           <b>Como o DRE é calculado</b> (todas as regras — não existe nenhuma outra no código)
           <ol style="margin:6px 0 0 18px;padding:0;">
             <li><b>Empresa ou Pessoal:</b> decide a coluna <b>Grupo</b> da aba Pagamentos. Grupo vazio → decide a <b>Loja</b> ("pessoal" = Pessoal; as demais = Empresa).</li>
             <li><b>Empresa:</b> a coluna <b>Categoria</b> precisa ser uma destas 5: Deduções da Receita · Custos/CMV · Despesas Operacionais - Administrativas · Despesas Operacionais - Vendas · Resultado Financeiro. Qualquer outra vai para <b>⚠ Não categorizado</b> (clique na linha pra ver quais e o nº da linha na planilha). O detalhe ▸ de cada categoria é a coluna <b>Subcategoria</b>, que precisa ser uma das cadastradas para aquela Categoria na aba <b>Categorias</b> (ex.: "Compra de Mercadorias" e "Frete e viagem de compras" só existem em Custos/CMV). Combinação fora da aba aparece no aviso abaixo da tabela.</li>
-            <li><b>Pessoal:</b> Categoria deve ser "Despesas"; o detalhe é a Subcategoria (Alimentação, Moradia, Lazer…). Se vier outra categoria, conta no Pessoal e aparece no aviso abaixo da tabela.</li>
+            <li><b>Pessoal:</b> fica no quadro próprio "DRE — Pessoal", abaixo deste, e não depende do filtro de loja (só do período). Categoria deve ser "Despesas"; o detalhe é a Subcategoria (Alimentação, Moradia, Lazer…). Se vier outra categoria, conta no Pessoal e aparece no aviso abaixo desta tabela.</li>
             <li><b>Custos/CMV</b> = tudo que é preciso para a mercadoria chegar à loja: a compra (Compra de Mercadorias) e o frete/viagem de compra (combustível, pedágio e lanche da ida ao Ceagesp). Entrega para cliente é Desp. Op. Vendas › Transporte/Entrega.</li>
             <li>Lançamento antigo com Categoria "Compra de Mercadorias" conta como Custos/CMV. Compras antigas da aba Compras também entram como Custos/CMV › Compra de Mercadorias.</li>
             <li><b>Receita da Empresa</b> = aba Vendas, menos as vendas da loja "pessoal" (essas são Receitas do Pessoal, detalhadas pela Categoria da venda).</li>
             <li><b>Realizado x planejado:</b> Status "Pago" = realizado. Outro status = planejado (valor esmaecido, não entra no resultado). Na visão <b>Por competência</b>, compra no cartão de crédito conta como realizada mesmo pendente — desde que a data da compra (competência) já tenha passado; data futura é sempre planejado.</li>
             <li><b>Mês de cada despesa:</b> <i>Por caixa</i> = Vencimento. <i>Por competência</i> = data da compra, só para cartão (Forma CartaoC6/CartaoItau/CartaoMagalu ou itens "Fatura C6/Itau/Maga - …"): coluna Data se até 75 dias antes do vencimento → senão o "dd/mm" no fim da descrição (exceto quando é número de parcela: a mesma descrição aparece em 2+ meses com o mesmo total, ex. "Cama 05/07", "Cama 06/07") → senão 1 mês antes do vencimento. Os demais lançamentos usam o Vencimento.</li>
             <li><b>Rateio entre lojas:</b> custos compartilhados da Empresa com Subcategoria <b>Contabilidade</b>, <b>Sistemas</b> ou <b>Marketing</b> são divididos entre as lojas pelo % do faturamento de cada uma no mês (ex.: Juquiá vendeu 90% → fica com 90% da contabilidade), não importa em qual loja foram lançados. Com todas as lojas no filtro o total não muda. Mês sem venda: fica na loja lançada. Na lista de lançamentos aparece "rateado x%".</li>
-            <li><b>Meta e orçamento:</b> o seletor ao lado de "Salvar" escolhe <i>Meta de venda</i> (aparece em Receita Bruta) ou uma categoria de despesa (orçamento = limite de gasto do mês). Na categoria aparece "orçado R$ X · Y% usado" = realizado ÷ orçado (verde até 79%, amarelo 80–100%, vermelho acima). Vale para a loja escolhida no filtro; com várias lojas, soma os orçamentos delas.</li>
+            <li><b>Meta e orçamento:</b> o seletor ao lado de "Salvar" escolhe <i>Meta de venda</i> (aparece em Receita Bruta) ou uma categoria de despesa (orçamento = limite de gasto do mês). Na categoria aparece "orçado R$ X · Y% usado" = realizado ÷ orçado (verde até 79%, amarelo 80–100%, vermelho acima). Vale para a loja escolhida no filtro; com várias lojas, soma os orçamentos delas. <b>Pessoal:</b> escolha "Pessoal › Subcategoria" no seletor; o orçamento aparece no quadro "DRE — Pessoal" (abra Despesas ▸), com as mesmas cores, e não depende do filtro de loja. Só o que está Pago conta como usado.</li>
             <li><b>Margens (%):</b> calculadas sobre a <b>Receita Líquida</b> do mês, só com valores realizados (planejado não entra). <b>Margem bruta</b> = Lucro Bruto ÷ Receita Líquida (quanto sobra da venda depois do custo da mercadoria). <b>Margem operacional</b> = Resultado Operacional ÷ Receita Líquida. <b>Margem líquida</b> = Resultado Líquido ÷ Receita Líquida. Em cada categoria, "x% da receita" = despesa realizada ÷ Receita Líquida. Mês sem receita não mostra %. Para ver a margem de uma loja, filtre só aquela loja no topo. Para comparar margem entre meses, use <b>Por competência</b>: Por caixa o custo das compras no cartão cai no mês da fatura e a margem oscila muito (ex.: julho baixo, agosto alto).</li>
             <li><b>Período e loja:</b> respeita o filtro de período (corta pelo dia, 1 coluna por mês, a partir de jul/2026) e as lojas selecionadas.</li>
             <li><b>Fora do DRE:</b> aba Gastos antiga (já copiada em Pagamentos) e os espelhos automáticos antigos de compra no cartão (Observação "Gerado automaticamente da compra", sem Tipo), pra não contar em dobro.</li>
@@ -440,9 +448,19 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
           <tbody id="tb-dremensal"></tbody>
         </table></div>
         <div id="dre-avisos" style="display:none;margin-top:10px;background:#FFF6E0;border:1px solid #F0D58C;border-radius:10px;padding:10px 12px;font-size:12px;"></div>
+        </div>
       </div>
-      <div class="cc">
-        <div class="ch"><div><div class="ct">Balanço Patrimonial</div><div class="csb">Ativo × Passivo × Patrimônio Líquido · saldos de banco/imobilizado/empréstimos/capital vêm da aba Patrimonio (lançamento manual) · visão da empresa toda, não filtra por loja</div></div></div>
+      <!-- 27/11/2026: Pessoal em quadro próprio, abaixo do DRE da Empresa -->
+      <div class="cc cc-collapsed" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">DRE — Pessoal</div><div class="csb">Casa do Jax: receitas (aba Vendas, loja "pessoal") e despesas com Grupo Pessoal · respeita o período e o "Por caixa/competência" do DRE acima · <b>não</b> depende do filtro de loja · clique numa linha com ▸ pra detalhar · esmaecido = conta ainda não paga (planejado)</div></div><span class="cc-tgl">▾</span></div>
+        <div class="cc-body"><div class="tw"><table class="dt">
+          <thead><tr id="tb-drepessoal-head"><th>Pessoal</th></tr></thead>
+          <tbody id="tb-drepessoal"></tbody>
+        </table></div></div>
+      </div>
+      <div class="cc cc-collapsed">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">Balanço Patrimonial</div><div class="csb">Ativo × Passivo × Patrimônio Líquido · saldos de banco/imobilizado/empréstimos/capital vêm da aba Patrimonio (lançamento manual) · visão da empresa toda, não filtra por loja</div></div><span class="cc-tgl">▾</span></div>
+        <div class="cc-body">
         <div class="g2">
           <div>
             <div style="font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--mid);margin-bottom:8px;">ATIVO</div>
@@ -454,6 +472,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
           </div>
         </div>
         <div id="bal-confere" style="margin-top:14px;padding-top:14px;border-top:2px solid var(--border);font-size:13px;"></div>
+        </div>
       </div>
     </div>
 
@@ -1726,8 +1745,18 @@ function renCanais(){
   var it2=Object.keys(o).map(function(k){return{k:k,n:o[k]};}).sort(function(a,b){return b.n-a.n;});
   el2.innerHTML=(it2.length?barrasPct(it2,'var(--gold)'):'<div class="empty">Ainda sem respostas — a pergunta aparece no PDV na hora da venda</div>')+'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+resp+' de '+tot+' clientes responderam</div>';
 }
+/* 20/11/2026: coluna Veio_Por da aba Vendas ("Veio por mensagem ou post nosso?").
+   % = vendas com essa resposta ÷ vendas respondidas no período/loja; R$ = soma do Total. */
+function renVeioPor(){
+  var el=document.getElementById('vg-veiopor');if(!el)return;
+  var o={},sem=0;
+  vendasValidas(gDL(D.vendas)).forEach(function(v){var k=String(v.Veio_Por||'').trim();if(!k){sem++;return;}o[k]=o[k]||{n:0,v:0};o[k].n++;o[k].v+=parseFloat(v.Total||0);});
+  var it=Object.keys(o).map(function(k){return{k:k,n:o[k].n,v:o[k].v};}).sort(function(a,b){return b.n-a.n;});
+  el.innerHTML=(it.length?barrasPct(it,'#7A5BA6'):'<div class="empty">Ainda sem respostas — a pergunta aparece no PDV em toda venda</div>')+'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+sem+' venda(s) sem resposta não entram no %</div>';
+}
 function renVisao(){
   try{renCanais();}catch(e){}
+  try{renVeioPor();}catch(e){}
   var vnd=gDL(D.vendas),pag=gLojaOnly(D.pagamentos); // pag: nao filtra por periodo (kv-ap e Proximos vencimentos sao "sempre atuais")
   var fat=vnd.reduce(function(s,v){return s+parseFloat(v.Total||0);},0),qtd=vendasValidas(vnd).length;
   sEl('kv-fat',fmt(fat));sEl('kv-vnd',qtd);sEl('kv-tkt',fmt(qtd?fat/qtd:0));
@@ -2147,7 +2176,7 @@ function renContab(){
   var r=mesRefContab(),st=contabEstado(),h=new Date(),dia=h.getDate(),janela=dia>=25||dia<=5;
   var feitos=CONTAB_ITENS.filter(function(x){return st[x[0]];}).length,nomeMes=MESES_PT[r.getMonth()]+'/'+r.getFullYear();
   sEl('contab-sub','Referente a '+nomeMes+' · prazo até dia 5 · '+feitos+' de '+CONTAB_ITENS.length+' enviados'+(janela&&feitos<CONTAB_ITENS.length?' · ⚠ período de envio':''));
-  var cc=document.getElementById('cc-contab');if(cc){cc.style.borderColor=(janela&&feitos<CONTAB_ITENS.length)?'var(--gold)':'';if(janela&&feitos<CONTAB_ITENS.length)cc.classList.remove('cc-collapsed');}
+  var cc=document.getElementById('cc-contab');if(cc){cc.style.borderColor=(janela&&feitos<CONTAB_ITENS.length)?'var(--gold)':'';}
   el.innerHTML=CONTAB_ITENS.map(function(x){return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;"><input type="checkbox" '+(st[x[0]]?'checked':'')+' onchange="toggleContab(\''+x[0]+'\')"><span style="'+(st[x[0]]?'text-decoration:line-through;color:var(--light);':'')+'">'+esc(x[1])+'</span></label>';}).join('')+
     '<div style="font-size:11px;color:var(--light);margin-top:6px;">Marcações salvas neste navegador. Recomeça zerado a cada mês de referência.</div>';
 }
@@ -2297,6 +2326,7 @@ function toggleDreRegime(){
 var RATEIO_SUBS=['Contabilidade','Sistemas','Marketing']; // 23/10/2026: custos rateados entre as lojas (ver ℹ️ Regras)
 function renderDREMensal(){
   atualizarBtnRegime();
+  montarOpcoesOrcPessoal();
   var thead=document.getElementById('tb-dremensal-head'),tbody=document.getElementById('tb-dremensal');
   if(!tbody)return;
   function chaveMes(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
@@ -2319,18 +2349,21 @@ function renderDREMensal(){
       var f=fatiaLojasAtivas(chaveMes(d));
       if(f!==null){if(f>0)pagtos.push(Object.assign({},p,{Valor:parseFloat(p.Valor||0)*f,_rateio:f}));return;}
     }
-    if(lojasAtivas.has(lSlug(p.Loja||p.loja||'')))pagtos.push(p);
+    // 27/11/2026: Pessoal tem quadro próprio e não depende do filtro de loja
+    if(grp==='Pessoal'||lojasAtivas.has(lSlug(p.Loja||p.loja||'')))pagtos.push(p);
   });
+  var vendasPes=(D.vendas||[]).filter(function(v){return lSlug(v.Loja||'')==='pessoal'&&dentroPer(parsePtD(v.Data));});
   var metas=gLojaOnly(D.metas).filter(function(m){return m.AnoMes&&m.AnoMes>=kDe&&m.AnoMes<=kAte;});
   var DRE_INICIO='2026-07';
   var mesesSet={};
-  vendas.forEach(function(v){var d=parsePtD(v.Data);if(d){var k=chaveMes(d);if(k>=DRE_INICIO)mesesSet[k]=true;}});
+  vendas.concat(vendasPes).forEach(function(v){var d=parsePtD(v.Data);if(d){var k=chaveMes(d);if(k>=DRE_INICIO)mesesSet[k]=true;}});
   pagtos.forEach(function(p){var d=dataDRE(p);if(d){var k=chaveMes(d);if(k>=DRE_INICIO)mesesSet[k]=true;}});
   metas.forEach(function(m){if(m.AnoMes&&m.AnoMes>=DRE_INICIO)mesesSet[m.AnoMes]=true;});
   var meses=Object.keys(mesesSet).sort();
   if(!meses.length){
     if(thead)thead.innerHTML='<th>DRE</th>';
     tbody.innerHTML='<tr><td><div class="empty">Sem dados no período selecionado (a DRE começa em jul/2026)</div></td></tr>';
+    var tbP=document.getElementById('tb-drepessoal');if(tbP)tbP.innerHTML='<tr><td><div class="empty">Sem dados no período selecionado</div></td></tr>';
     return;
   }
   function nomeMes(k){var p=k.split('-');var n=MESES_PT[parseInt(p[1],10)-1]||'';return n.charAt(0).toUpperCase()+n.slice(1)+'/'+p[0].slice(2);}
@@ -2344,18 +2377,23 @@ function renderDREMensal(){
     var d=parsePtD(v.Data);if(!d)return;var k=chaveMes(d);if(!(k in receitaPorMes))return;
     receitaPorMes[k]+=parseFloat(v.Total||0);
   });
-  var metaPorMes=zeroMap(),orcPorCatMes={};
+  var metaPorMes=zeroMap(),orcPorCatMes={},orcPesPorSubMes={};
+  // 28/11/2026: orçamento do Pessoal (Loja "pessoal", Categoria "Pessoal › Subcategoria") — não depende do filtro de loja
+  (D.metas||[]).forEach(function(m){
+    var c=String(m.Categoria||'').trim();if(c.indexOf('Pessoal › ')!==0||!(m.AnoMes in metaPorMes))return;
+    var sc=c.slice(10).trim();(orcPesPorSubMes[sc]=orcPesPorSubMes[sc]||zeroMap())[m.AnoMes]+=parseFloat(m.ValorMeta||0);
+  });
   metas.forEach(function(m){
     if(!(m.AnoMes in metaPorMes))return;
     var c=String(m.Categoria||'').trim();
+    if(c.indexOf('Pessoal › ')===0)return; // orçamento do Pessoal: tratado acima
     if(!c)metaPorMes[m.AnoMes]+=parseFloat(m.ValorMeta||0); // meta de venda
     else{(orcPorCatMes[c]=orcPorCatMes[c]||zeroMap())[m.AnoMes]+=parseFloat(m.ValorMeta||0);} // orçamento de despesa
   });
 
   // ── Receitas Pessoal = Vendas loja="pessoal", com detalhe por Categoria (Salário/Pro Labore/etc) ──
   var receitaPesPorMes=zeroMap(),receitaPesCatPorMes={},receitaPesCatSet={};
-  vendas.forEach(function(v){
-    if(lSlug(v.Loja||'')!=='pessoal')return;
+  vendasPes.forEach(function(v){
     var d=parsePtD(v.Data);if(!d)return;var k=chaveMes(d);if(!(k in receitaPesPorMes))return;
     receitaPesPorMes[k]+=parseFloat(v.Total||0);
     var cat=String(v.Categoria||'Outros').trim()||'Outros';
@@ -2373,7 +2411,7 @@ function renderDREMensal(){
   TODAS_EMP.forEach(function(c){despEmpPorCatMes[c]=zeroMap();despEmpPlanPorCatMes[c]=zeroMap();});
 
   // ── Despesas Pessoal ──
-  var despPesPorMes=zeroMap(),despPesPlanPorMes=zeroMap(),subPes={};
+  var despPesPorMes=zeroMap(),despPesPlanPorMes=zeroMap(),subPes={},subPesPago={};
   var dreNaoCat=[],dreConferir=[];
   var lancSub={}; // 23/10/2026 (backlog 100): lançamentos por subcategoria, pra abrir ao clicar
   // Pares Categoria›Subcategoria válidos = os da aba Categorias (a mesma lista usada no "Lançar saída")
@@ -2392,6 +2430,7 @@ function renderDREMensal(){
       else if(temPares&&subRaw&&!parValido['Despesas›'+subRaw])dreConferir.push({p:p,motivo:'Subcategoria "'+subRaw+'" não existe em Despesas na aba Categorias'});
       if(pago)despPesPorMes[k]+=parseFloat(p.Valor||0);else despPesPlanPorMes[k]+=parseFloat(p.Valor||0);
       if(subRaw){if(!subPes[subRaw])subPes[subRaw]=zeroMap();subPes[subRaw][k]+=parseFloat(p.Valor||0);}
+      if(subRaw&&pago){if(!subPesPago[subRaw])subPesPago[subRaw]=zeroMap();subPesPago[subRaw][k]+=parseFloat(p.Valor||0);}
       (lancSub['pes|'+(subRaw||'(sem subcategoria)')]=lancSub['pes|'+(subRaw||'(sem subcategoria)')]||[]).push({p:p,d:d,pago:pago});
       return;
     }
@@ -2412,10 +2451,10 @@ function renderDREMensal(){
 
   /* 23/10/2026 (backlog 100): subcategoria clicável -> lista os lançamentos dela no período
      (data do regime, descrição, loja, valor, status, nº da linha na aba Pagamentos). */
-  function linhaDetalheLanc(chave,nome,porMes,cor){
+  function linhaDetalheLanc(chave,nome,porMes,cor,orcMap,realMap){
     var lst=lancSub[chave]||[],kx='sub_'+chave,ab=!!dreExpand[kx];
-    if(!lst.length)return linhaDetalhe(nome,porMes,cor);
-    var row=linhaDetalhe((ab?'▾ ':'▸ ')+nome+' ('+lst.length+')',porMes,cor).replace('<tr style="background:var(--cream);">','<tr style="background:var(--cream);cursor:pointer;" onclick="toggleDreExpand(\''+esc(kx).replace(/'/g,"\\'")+'\')">');
+    if(!lst.length)return linhaDetalhe(nome,porMes,cor,orcMap,realMap);
+    var row=linhaDetalhe((ab?'▾ ':'▸ ')+nome+' ('+lst.length+')',porMes,cor,orcMap,realMap).replace('<tr style="background:var(--cream);">','<tr style="background:var(--cream);cursor:pointer;" onclick="toggleDreExpand(\''+esc(kx).replace(/'/g,"\\'")+'\')">');
     if(ab){
       lst=lst.slice().sort(function(a,b){return (b.d?b.d.getTime():0)-(a.d?a.d.getTime():0);});
       row+='<tr><td colspan="'+(meses.length+1)+'" style="background:#fff;padding:4px 8px 8px 28px;"><table style="width:100%;font-size:11px;border-collapse:collapse;"><tr style="color:var(--mid);text-align:left;"><th>Data</th><th>Descrição</th><th>Loja</th><th style="text-align:right">Valor</th><th>Status</th><th>Linha</th></tr>'+
@@ -2424,10 +2463,13 @@ function renderDREMensal(){
     }
     return row;
   }
-  function linhaDetalhe(nome,porMes,cor){
+  // 28/11/2026: texto "orçado R$ X · Y% usado" (verde até 79%, amarelo 80–100%, vermelho acima)
+  function txtOrc(real,orc){if(!(orc>0))return '';var uso=real/orc*100;return '<div style="font-size:10px;font-weight:600;color:'+(uso>100?'var(--red)':(uso>=80?'#B7791F':'var(--vf)'))+';">orçado '+fmt(orc)+' · '+uso.toFixed(0)+'% usado</div>';}
+  function linhaDetalhe(nome,porMes,cor,orcMap,realMap){
     return '<tr style="background:var(--cream);"><td style="padding-left:28px;font-size:12px;color:var(--light);">'+esc(nome)+'</td>'+meses.map(function(k){
       var v=(porMes&&porMes[k])||0;
-      return '<td style="text-align:right;font-size:12px;color:'+(v>0?cor:'var(--light)')+';">'+(v>0?fmt(v):'—')+'</td>';
+      var o=orcMap?txtOrc(((realMap||{})[k])||0,orcMap[k]||0):'';
+      return '<td style="text-align:right;font-size:12px;color:'+(v>0?cor:'var(--light)')+';">'+(v>0?fmt(v):'—')+o+'</td>';
     }).join('')+'</tr>';
   }
   /* 21/10/2026 (backlog 25): margem % = valor ÷ Receita Líquida do mês (só realizado). */
@@ -2497,21 +2539,24 @@ function renderDREMensal(){
   acLinhaEmp+='</tr>';
   linhas+=acLinhaEmp;
 
-  // ── PESSOAL (só renderiza quando o botão "Ver Pessoal" está ativado) ──
-  if(dreShowPessoal){
-    linhas+='<tr><td colspan="'+ncol+'" style="font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--mid);padding-top:14px;border-top:2px solid var(--border);">PESSOAL</td></tr>';
+  // ── PESSOAL (27/11/2026: quadro próprio "DRE — Pessoal", abaixo do da Empresa) ──
+  tbody.innerHTML=linhas;
+  linhas='';
+  {
     var keyRP='receitaPes',abertoRP=!!dreExpand[keyRP];
     linhas+='<tr'+(receitaPesCats.length?' style="cursor:pointer;" onclick="toggleDreExpand(\''+keyRP+'\')"':'')+'><td style="font-weight:600;">'+(receitaPesCats.length?(abertoRP?'▾ ':'▸ '):'')+'Receitas</td>'+meses.map(function(k){
       return '<td style="text-align:right;color:var(--vj);font-weight:500;">'+fmt(receitaPesPorMes[k])+'</td>';
     }).join('')+'</tr>';
     if(abertoRP)receitaPesCats.forEach(function(c){linhas+=linhaDetalhe(c,receitaPesCatPorMes[c],'var(--vj)');});
 
+    Object.keys(orcPesPorSubMes).forEach(function(sc){if(!subPes[sc])subPes[sc]=zeroMap();});
+    var orcPesTot=zeroMap();Object.keys(orcPesPorSubMes).forEach(function(sc){meses.forEach(function(k){orcPesTot[k]+=orcPesPorSubMes[sc][k]||0;});});
     var subsPes=Object.keys(subPes),keyDP='despPes',abertoDP=!!dreExpand[keyDP];
     linhas+='<tr'+(subsPes.length?' style="cursor:pointer;" onclick="toggleDreExpand(\''+keyDP+'\')"':'')+'><td>'+(subsPes.length?(abertoDP?'▾ ':'▸ '):'')+'Despesas</td>'+meses.map(function(k){
       var v=despPesPorMes[k]||0,vp=despPesPlanPorMes[k]||0;
-      return '<td style="text-align:right;color:'+(v>0?'var(--red)':'var(--light)')+';">'+(v>0?'-'+fmt(v):'—')+(vp>0?'<div style="opacity:.45;font-size:10px;">planejado -'+fmt(vp)+'</div>':'')+'</td>';
+      return '<td style="text-align:right;color:'+(v>0?'var(--red)':'var(--light)')+';">'+(v>0?'-'+fmt(v):'—')+txtOrc(v,orcPesTot[k])+(vp>0?'<div style="opacity:.45;font-size:10px;">planejado -'+fmt(vp)+'</div>':'')+'</td>';
     }).join('')+'</tr>';
-    if(abertoDP)subsPes.forEach(function(sc){linhas+=linhaDetalheLanc('pes|'+sc,sc,subPes[sc],'var(--red)');});
+    if(abertoDP)subsPes.forEach(function(sc){linhas+=linhaDetalheLanc('pes|'+sc,sc,subPes[sc],'var(--red)',orcPesPorSubMes[sc]||null,subPesPago[sc]||{});});
 
     var saldoPesPorMes=zeroMap();
     meses.forEach(function(k){saldoPesPorMes[k]=(receitaPesPorMes[k]||0)-(despPesPorMes[k]||0);});
@@ -2522,8 +2567,9 @@ function renderDREMensal(){
     acLinhaPes+='</tr>';
     linhas+=acLinhaPes;
   }
-
-  tbody.innerHTML=linhas;
+  var theadPes=document.getElementById('tb-drepessoal-head'),tbodyPes=document.getElementById('tb-drepessoal');
+  if(theadPes)theadPes.innerHTML='<th>Pessoal</th>'+meses.map(function(k){return '<th style="text-align:right">'+nomeMes(k)+'</th>';}).join('');
+  if(tbodyPes)tbodyPes.innerHTML=linhas;
   var av=document.getElementById('dre-avisos');
   if(av){
     var h='';
@@ -2537,17 +2583,6 @@ function tabelaLinhasDRE(lista){
     lista.map(function(x){var p=x.p,d=dataDRE(p);return '<tr style="border-top:1px solid var(--border);"><td>'+(p._linha?p._linha:'aba Compras')+'</td><td>'+(d?fmtDateBR(d):'—')+'</td><td>'+esc(p.Loja||'')+'</td><td>'+esc(p.Descricao||'')+'</td><td>'+esc(p.Grupo||'(vazio)')+'</td><td>'+esc(p.Categoria||'(vazia)')+'</td><td style="text-align:right">'+fmt(parseFloat(p.Valor||0))+'</td><td style="color:var(--red)">'+esc(x.motivo)+'</td></tr>';}).join('')+'</table>';
 }
 function toggleDreRegras(){var el=document.getElementById('dre-regras');if(el)el.style.display=el.style.display==='none'?'block':'none';}
-var dreShowPessoal=false;
-function toggleDrePessoal(){
-  dreShowPessoal=!dreShowPessoal;
-  var btn=document.getElementById('btn-dre-pessoal');
-  if(btn){
-    btn.textContent=dreShowPessoal?'👤 Ocultar Pessoal':'👤 Ver Pessoal';
-    btn.style.background=dreShowPessoal?'var(--vf)':'#fff';
-    btn.style.color=dreShowPessoal?'#fff':'var(--mid)';
-  }
-  renderDREMensal();
-}
 
 /* ── BALANÇO PATRIMONIAL ──
    Ativo = Passivo + Patrimônio Líquido, visão da empresa toda (não filtra por loja
@@ -2673,13 +2708,23 @@ function renderBalancoPatrimonial(){
 }
 /* 21/10/2026 (backlog 27): o mesmo controle salva a meta de venda (Categoria vazia) ou o
    orçamento de uma categoria de despesa (aba Metas, coluna Categoria). Loja = 1ª loja do filtro. */
+/* 28/11/2026: opções "Pessoal › Subcategoria" no seletor de orçamento (vêm da aba Categorias, Grupo Pessoal, Tipo Despesa) */
+function montarOpcoesOrcPessoal(){
+  var sel=document.getElementById('meta-cat');if(!sel||sel.dataset.pes)return;
+  var subs=[];(D.categorias||[]).forEach(function(c){if(String(c.Grupo||'').trim()==='Pessoal'&&String(c.Tipo||'').trim()==='Despesa'&&c.Subcategoria&&subs.indexOf(String(c.Subcategoria).trim())<0)subs.push(String(c.Subcategoria).trim());});
+  if(!subs.length)return;
+  var og=document.createElement('optgroup');og.label='Orçamento do Pessoal';
+  subs.forEach(function(sc){var o=document.createElement('option');o.textContent='Pessoal › '+sc;og.appendChild(o);});
+  sel.appendChild(og);sel.dataset.pes='1';
+}
 function salvarMeta(){
   var mes=document.getElementById('meta-mes').value;
   var valor=parseFloat(document.getElementById('meta-valor').value);
   var cat=(document.getElementById('meta-cat')||{}).value||'';
   if(!mes||!valor){showToast('Preencha mês e valor','warn');return;}
-  var lj=[...lojasAtivas][0]||'juquia';
-  if(lojasAtivas.size>1&&!confirm('Vai salvar para '+(LNOMES[lj]||lj)+' (1ª loja do filtro). Para outra loja, filtre só ela no topo. Continuar?'))return;
+  var ehPes=cat.indexOf('Pessoal › ')===0;
+  var lj=ehPes?'pessoal':([...lojasAtivas][0]||'juquia');
+  if(!ehPes&&lojasAtivas.size>1&&!confirm('Vai salvar para '+(LNOMES[lj]||lj)+' (1ª loja do filtro). Para outra loja, filtre só ela no topo. Continuar?'))return;
   apiPost({tipo:'definir_meta',anoMes:mes,loja:lj,valorMeta:valor,categoria:cat,operador:'Jax'});
   var idx=D.metas.findIndex(function(m){return m.AnoMes===mes&&lSlug(m.Loja||'')===lj&&String(m.Categoria||'')===cat;});
   if(idx>-1)D.metas[idx].ValorMeta=valor;else D.metas.push({AnoMes:mes,Loja:lj,ValorMeta:valor,Categoria:cat});
@@ -3216,9 +3261,17 @@ async function marcarConciliado(idx){
 // Cartoes colapsaveis: clique no cabecalho (.ch-tgl) mostra/esconde o corpo (.cc-body).
 // Estado fica so na classe do proprio card no DOM, entao sobrevive a re-renderizacoes
 // (renCompras() so troca o innerHTML das listas internas, nunca o wrapper .cc).
-function toggleCC(el){
+function toggleCC(el,ev){
+  // 27/11/2026: clique em botão/campo dentro do cabeçalho (ex.: Regras, Salvar meta, CSV) não recolhe o card
+  var t=ev&&ev.target;
+  if(t&&t.closest&&t.closest('button,input,select,a,label'))return;
   var cc=el.closest('.cc');
-  if(cc)cc.classList.toggle('cc-collapsed');
+  if(!cc)return;
+  cc.classList.toggle('cc-collapsed');
+  // gráfico desenhado com o card fechado fica sem tamanho: reajusta ao abrir
+  if(!cc.classList.contains('cc-collapsed')&&window.Chart&&Chart.getChart){
+    cc.querySelectorAll('canvas').forEach(function(cv){var c=Chart.getChart(cv);if(c)c.resize();});
+  }
 }
 var cpIdealPreco=null;
 /* 29/10/2026: sugestão de compra sem produtos montados (Sob encomenda / Buquês, Cestas, Serviços) */
