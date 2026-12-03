@@ -126,6 +126,18 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 .bv{font-size:11px;font-weight:600;color:var(--grafite);width:80px;text-align:right;flex-shrink:0;}
 .tl{display:flex;flex-direction:column;}
 #tl-contas{max-height:330px;overflow-y:auto;}
+/* 02/12/2026: calendário de contas a pagar (Financeiro) */
+.calc-btn{padding:5px 10px;background:var(--vf);color:#fff;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;}
+.calc-t{width:100%;border-collapse:collapse;table-layout:fixed;}
+.calc-t th{font-size:11px;color:var(--mid);padding:6px 5px;border-bottom:2px solid var(--border);text-align:left;}
+.calc-t td{vertical-align:top;border:1px solid var(--border);height:96px;padding:5px;font-size:11px;overflow:hidden;}
+.calc-t td.fora{background:var(--cream);}
+.calc-t td.hoje{box-shadow:inset 0 0 0 2px var(--vj);}
+.calc-t td.calc-sem{background:var(--vj-pale);text-align:right;font-weight:700;vertical-align:middle;}
+.calc-dia{font-weight:700;font-size:12px;color:var(--grafite);}
+.calc-tot{font-weight:700;margin:2px 0 3px;}
+.calc-it{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media print{body.print-cal #folha-ponto-print{display:none !important;}body.print-cal #cal-contas-print,body.print-cal #cal-contas-print *{visibility:visible !important;}body.print-cal #cal-contas-print{position:absolute;left:0;top:0;width:100%;}body.print-cal #calc-cab{display:block !important;}body.print-cal .calc-t td{height:auto;min-height:70px;}body.print-cal .calc-it{white-space:normal;}body.print-cal .calc-mais{display:none;}body.print-cal .calc-extra{display:block !important;}}
 .proj-card{border:1px solid var(--border);border-radius:var(--rs);margin-bottom:10px;overflow:hidden;}
 .proj-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;background:var(--cream);gap:10px;flex-wrap:wrap;}
 .proj-head:hover{background:var(--vj-pale);}
@@ -346,6 +358,13 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         <div class="cc"><div class="ch"><div><div class="ct" id="fat-tit">Faturamento por dia</div><div class="csb" id="fat-sub">Por loja</div></div><div class="cleg" id="fat-leg"></div></div><div class="fctl"><span class="fctl-lb">Granularidade</span><button class="fchip on" data-fg="dia" onclick="setFatCtl('g','dia')">Dia</button><button class="fchip" data-fg="semana" onclick="setFatCtl('g','semana')">Semana</button><button class="fchip" data-fg="mes" onclick="setFatCtl('g','mes')">Mês</button><span class="fctl-lb">Gráfico</span><button class="fchip on" data-ft="line" onclick="setFatCtl('t','line')">Linha</button><button class="fchip" data-ft="bar" onclick="setFatCtl('t','bar')">Barras</button><span class="fctl-lb">Período</span><button class="fchip" data-fp="7" onclick="setFatCtl('p','7')">7 dias</button><button class="fchip on" data-fp="30" onclick="setFatCtl('p','30')">30 dias</button><button class="fchip" data-fp="180" onclick="setFatCtl('p','180')">6 meses</button><button class="fchip" data-fp="tudo" onclick="setFatCtl('p','tudo')">Tudo</button></div><div style="height:200px;"><canvas id="c-fat"></canvas></div></div>
         <div class="cc"><div class="ch"><div><div class="ct">Próximos vencimentos</div><div class="csb">Todos os pendentes</div></div></div><div class="tl" id="tl-contas"><div class="empty">Carregue os dados</div></div></div>
       </div>
+      <!-- 02/12/2026: Google Ads na visão inicial (pedido do Jax). Fonte: aba GoogleAds, gravada todo dia pelo script "Mayse - Ads para planilha" no Google Ads -->
+      <div class="cc" id="ads-card" style="margin-bottom:20px;">
+        <div class="ch"><div><div class="ct">📣 Google Ads — últimos 30 dias</div><div class="csb" id="ads-sub">Fonte: aba GoogleAds da planilha, atualizada todo dia pelo script do Google Ads · Conversão = pedido de rota, clique no WhatsApp ou ligação, como o Google Ads conta</div></div>
+          <div class="cleg"><span style="font-size:11px;color:#1a73e8;font-weight:700;">━ Impressões</span><span style="font-size:11px;color:#d93025;font-weight:700;">━ Cliques</span></div></div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px;" id="ads-kpis"></div>
+        <div id="ads-graf"><div class="empty">Carregando…</div></div>
+      </div>
       <div class="g2">
         <div class="cc"><div class="ch"><div><div class="ct">🕐 Horários de pico</div><div class="csb">8h–19h · fora agrupadas nas extremidades</div></div></div><div class="bc" id="ch-pico"><div class="empty">Carregue os dados</div></div></div>
         <div class="cc"><div class="ch"><div><div class="ct">📦 Estoque prioritário</div><div class="csb">Produtos marcados como prioridade · ordenado por prioridade · barra proporcional (10un = cheia) · laranja abaixo do mínimo · vermelho esmaecido = zerado</div></div></div><div class="bc" id="ch-est-prior"><div class="empty">Carregue os dados</div></div></div>
@@ -379,6 +398,17 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         <div class="kpi ro"><div class="ki">💸</div><div class="kl">Despesas pagas</div><div class="kv ro" id="fin-despesas">—</div><div class="ks" id="fin-despesas-sub">contas pagas</div></div>
         <div class="kpi dk"><div class="ki">📊</div><div class="kl">Lucro líquido</div><div class="kv" id="fin-lucro" style="font-size:22px;">—</div><div class="ks" id="fin-lucro-sub">receita − despesas</div></div>
         <div class="kpi go"><div class="ki">📉</div><div class="kl">Margem</div><div class="kv go" id="fin-margem">—</div><div class="ks">lucro / receita</div></div>
+      </div>
+      <!-- 02/12/2026: calendário mensal de contas a pagar (imprimível) — regras no ℹ️ Regras -->
+      <div class="cc cc-collapsed" id="cc-calcontas" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">🗓️ Calendário de contas a pagar</div><div class="csb" id="calc-sub">—</div></div>
+          <div style="display:flex;gap:6px;align-items:center;"><button class="calc-btn" onclick="calcMudaMes(-1)">◀</button><span id="calc-mes" style="font-weight:700;font-size:13px;min-width:120px;text-align:center;">—</span><button class="calc-btn" onclick="calcMudaMes(1)">▶</button><button class="calc-btn" onclick="calcToggleRegras()">ℹ️ Regras</button><button class="calc-btn" onclick="imprimirCalContas()">🖨 Imprimir</button><span class="cc-tgl">▾</span></div>
+        </div>
+        <div class="cc-body"><div id="cal-contas-print">
+          <div id="calc-cab" style="display:none;font-family:'Sora',sans-serif;margin-bottom:8px;"><b style="font-size:16px;">Mayse Flores &amp; Garden — Contas a pagar · <span id="calc-cab-mes"></span></b><div style="font-size:11px;" id="calc-cab-sub"></div></div>
+          <div id="calc-regras" style="display:none;font-size:12px;background:var(--cream);border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.5;"></div>
+          <div class="tw" id="calc-grid"><div class="empty">Carregue os dados</div></div>
+        </div></div>
       </div>
       <!-- 27/11/2026: cards do Financeiro começam recolhidos (Jax abre o que precisar) -->
       <div class="cc cc-collapsed" style="margin-bottom:20px;">
@@ -829,8 +859,8 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 <div class="fg2"><div class="fg"><label class="fl">Loja / Origem *</label><select class="fsl" id="fe-lj" onchange="toggleFeCat()"><option value="juquia">Juquiá</option><option value="cambuci">Cambuci</option><option value="pessoal">Pessoal</option><option value="viveiro">Viveiro</option></select></div><div class="fg"><label class="fl">Data *</label><input class="fi" id="fe-dt" type="date"></div></div>
 <div class="fg2"><div class="fg"><label class="fl">Hora</label><input class="fi" id="fe-hr" type="time"></div><div class="fg"><label class="fl">Valor (R$) *</label><input class="fi" id="fe-val" type="number" min="0" step="0.01" placeholder="0,00"></div></div>
 <div class="fg"><label class="fl">Descrição / Cliente *</label><input class="fi" id="fe-nm" type="text" placeholder="Ex: Pagamento João, Aluguel recebido…"></div>
-<div class="fg" id="fe-cat-wrap" style="display:none;"><label class="fl">Categoria da receita</label><select class="fsl" id="fe-cat"><option>Salário</option><option>Venda avulsa</option><option>Reembolso</option><option>Outro</option></select></div>
-<div class="fg2"><div class="fg"><label class="fl">Forma de pagamento</label><select class="fsl" id="fe-pag"><option>Pix</option><option>Dinheiro</option><option>Transferência</option><option>Crédito</option><option>Débito</option><option>Outro</option></select></div><div class="fg"><label class="fl">Operador</label><input class="fi" id="fe-op" type="text" placeholder="Seu nome"></div></div>
+<div class="fg" id="fe-cat-wrap" style="display:none;"><label class="fl">Categoria da receita</label><select class="fsl" id="fe-cat"><option>Salário</option><option>Pro Labore</option><option>Benefícios Flash</option><option>Venda avulsa</option><option>Reembolso</option><option>Outro</option></select></div>
+<div class="fg2"><div class="fg"><label class="fl">Forma de pagamento</label><select class="fsl" id="fe-pag"><option>Pix</option><option>Dinheiro</option><option>Transferência</option><option>Crédito</option><option>Débito</option><option>Cartão Flash</option><option>Outro</option></select></div><div class="fg"><label class="fl">Operador</label><input class="fi" id="fe-op" type="text" placeholder="Seu nome"></div></div>
 <div class="fmsg" id="fm-ent"></div><div class="mft"><button class="btn-cn" onclick="fM('entrada')">Cancelar</button><button class="btn-sb" id="btn-fent" onclick="subEnt()"><div class="msp" id="sp-ent"></div>Salvar recebimento</button></div></div></div>
 
 <div class="mov" id="m-fatura" onclick="cMov(event,'m-fatura')"><div class="mo" style="max-width:720px;"><button class="mc" onclick="fM('fatura')">×</button>
@@ -1754,7 +1784,37 @@ function renVeioPor(){
   var it=Object.keys(o).map(function(k){return{k:k,n:o[k].n,v:o[k].v};}).sort(function(a,b){return b.n-a.n;});
   el.innerHTML=(it.length?barrasPct(it,'#7A5BA6'):'<div class="empty">Ainda sem respostas — a pergunta aparece no PDV em toda venda</div>')+'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+sem+' venda(s) sem resposta não entram no %</div>';
 }
+/* ── GOOGLE ADS NA VISÃO (02/12/2026) ──
+   Lê a aba GoogleAds (Data, Campanha, Impressoes, Cliques, Custo, Conversoes), soma todas as campanhas por dia
+   e mostra os últimos 30 dias até ontem/hoje. Dias sem linha = 0 (anúncio não rodou). */
+var ADS=null;
+function carregarAds(){ADS=[];return apiGetSeguro('GoogleAds').then(function(r){ADS=r.ok?r.data:[];renAds();});}
+function renAds(){
+  var el=document.getElementById('ads-graf');if(!el)return;
+  var num=function(v){return parseFloat(String(v==null?0:v).replace(',','.'))||0;};
+  var hoje=new Date();hoje.setHours(0,0,0,0);
+  var dias=[],porDia={};
+  for(var i=29;i>=0;i--){var d=new Date(hoje.getTime()-i*86400000);var k=d.toISOString().slice(0,10);dias.push(d);porDia[k]={im:0,cl:0,cu:0,cv:0};}
+  (ADS||[]).forEach(function(r){var d=parsePtD(r.Data);if(!d)return;d.setHours(0,0,0,0);var k=d.toISOString().slice(0,10);var o=porDia[k];if(!o)return;o.im+=num(r.Impressoes);o.cl+=num(r.Cliques);o.cu+=num(r.Custo);o.cv+=num(r.Conversoes);});
+  var T={im:0,cl:0,cu:0,cv:0};Object.keys(porDia).forEach(function(k){var o=porDia[k];T.im+=o.im;T.cl+=o.cl;T.cu+=o.cu;T.cv+=o.cv;});
+  var kp=function(l,v,c){return '<div style="border-radius:10px;padding:8px 10px;background:'+c+';color:#fff;"><div style="font-size:11px;opacity:.9">'+l+'</div><div style="font-size:18px;font-weight:700;">'+v+'</div></div>';};
+  document.getElementById('ads-kpis').innerHTML=kp('Impressões',T.im.toLocaleString('pt-BR'),'#1a73e8')+kp('Custo',fmt(T.cu),'#5f6368')+kp('Conversões',T.cv.toLocaleString('pt-BR',{maximumFractionDigits:0}),'#188038')+kp('Cliques',T.cl.toLocaleString('pt-BR'),'#d93025')+kp('Custo / conversão',T.cv?fmt(T.cu/T.cv):'—','#9c56b8');
+  if(!(ADS||[]).length){el.innerHTML='<div class="empty">Sem dados ainda. A aba GoogleAds é criada pelo script do Google Ads depois que ele for autorizado e rodar a primeira vez.</div>';return;}
+  var W=900,H=220,pl=40,pr=40,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  var mi=Math.max.apply(null,dias.map(function(d){return porDia[d.toISOString().slice(0,10)].im;}))||1;
+  var mc=Math.max.apply(null,dias.map(function(d){return porDia[d.toISOString().slice(0,10)].cl;}))||1;
+  var esc=function(m){var p=Math.pow(10,Math.floor(Math.log10(m)));var n=Math.ceil(m/p)*p;return n;};mi=esc(mi);mc=esc(mc);
+  var x=function(i){return pl+(dias.length>1?i*iw/(dias.length-1):0);};
+  var linha=function(campo,max,cor){return '<polyline fill="none" stroke="'+cor+'" stroke-width="2" points="'+dias.map(function(d,i){var v=porDia[d.toISOString().slice(0,10)][campo];return x(i).toFixed(1)+','+(pt+ih-v/max*ih).toFixed(1);}).join(' ')+'"/>';};
+  var g='';
+  for(var j=0;j<=2;j++){var y=pt+ih-j*ih/2;g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#e0e0e0"/>'+'<text x="'+(pl-6)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="#1a73e8">'+Math.round(mi*j/2)+'</text>'+'<text x="'+(W-pr+6)+'" y="'+(y+4)+'" font-size="10" fill="#d93025">'+Math.round(mc*j/2)+'</text>';}
+  dias.forEach(function(d,i){if(d.getDay()===0)g+='<rect x="'+(x(i)-iw/(dias.length-1)/2)+'" y="'+pt+'" width="'+(iw/(dias.length-1))+'" height="'+ih+'" fill="#f1f3f4"/>';});
+  var lbl=function(i){var d=dias[i];return '<text x="'+x(i)+'" y="'+(H-8)+'" font-size="10" text-anchor="'+(i===0?'start':(i===dias.length-1?'end':'middle'))+'" fill="#777">'+d.getDate()+'/'+(d.getMonth()+1)+'</text>';};
+  var tips=dias.map(function(d,i){var o=porDia[d.toISOString().slice(0,10)];return '<rect x="'+(x(i)-iw/(dias.length-1)/2)+'" y="'+pt+'" width="'+(iw/(dias.length-1))+'" height="'+ih+'" fill="transparent"><title>'+d.toLocaleDateString('pt-BR')+' — '+o.im+' impressões · '+o.cl+' cliques · '+fmt(o.cu)+' · '+o.cv+' conversões</title></rect>';}).join('');
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;">'+g+linha('im',mi,'#1a73e8')+linha('cl',mc,'#d93025')+lbl(0)+lbl(15)+lbl(dias.length-1)+tips+'</svg><div style="font-size:11px;color:var(--light);margin-top:4px;">Faixas cinza = domingo (loja fechada, anúncio pausado). Passe o mouse num dia para ver os números.</div>';
+}
 function renVisao(){
+  if(ADS===null)carregarAds();else renAds();
   try{renCanais();}catch(e){}
   try{renVeioPor();}catch(e){}
   var vnd=gDL(D.vendas),pag=gLojaOnly(D.pagamentos); // pag: nao filtra por periodo (kv-ap e Proximos vencimentos sao "sempre atuais")
@@ -2180,8 +2240,72 @@ function renContab(){
   el.innerHTML=CONTAB_ITENS.map(function(x){return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;"><input type="checkbox" '+(st[x[0]]?'checked':'')+' onchange="toggleContab(\''+x[0]+'\')"><span style="'+(st[x[0]]?'text-decoration:line-through;color:var(--light);':'')+'">'+esc(x[1])+'</span></label>';}).join('')+
     '<div style="font-size:11px;color:var(--light);margin-top:6px;">Marcações salvas neste navegador. Recomeça zerado a cada mês de referência.</div>';
 }
+/* ── CALENDÁRIO DE CONTAS A PAGAR (02/12/2026, pedido Jax) ──
+   Mês em grade (Dom→Sáb nas colunas, semanas nas linhas). Cada dia: nº de contas e total que vence.
+   Fonte: pagtosFundidos() (aba Pagamentos + compras), data = Vencimento. Respeita o filtro de LOJA
+   (gLojaOnly), não o de período (o mês é escolhido nas setas). Regras visíveis no ℹ️ Regras do card. */
+var calcMes=null; // Date no dia 1 do mês exibido
+var CALC_REGRAS='<b>Regras do calendário</b><br>• <b>Fonte:</b> aba Pagamentos (e compras), pela coluna <b>Vencimento</b>. Compra no cartão aparece no vencimento da fatura.<br>• <b>Filtro:</b> vale o filtro de <b>loja</b> lá de cima (inclua "Pessoal" para ver as contas da casa). O filtro de período <b>não</b> vale aqui — o mês é escolhido nas setas ◀ ▶.<br>• <b>Cada dia:</b> quantidade de contas e o total que vence no dia; embaixo, cada conta. <span style="color:var(--vf);">✓ verde = paga</span> · <span style="color:var(--gold);">● amarelo = pendente</span> · <span style="color:var(--red);">● vermelho = pendente e vencida</span>.<br>• <b>Coluna Semana:</b> soma das contas da semana (só dias do mês exibido).<br>• <b>Topo:</b> total do mês e quanto ainda falta pagar (Status diferente de Pago).';
+function calcToggleRegras(){var e=document.getElementById('calc-regras');if(!e)return;e.innerHTML=CALC_REGRAS;e.style.display=e.style.display==='none'?'block':'none';}
+function calcMudaMes(n){if(!calcMes){var h=new Date();calcMes=new Date(h.getFullYear(),h.getMonth(),1);}calcMes=new Date(calcMes.getFullYear(),calcMes.getMonth()+n,1);renCalContas();}
+function calcContasDoMes(mes){
+  var ini=new Date(mes.getFullYear(),mes.getMonth(),1),fim=new Date(mes.getFullYear(),mes.getMonth()+1,1);
+  return gLojaOnly(pagtosFundidos()).map(function(p){
+    var d=parsePtD(p.Vencimento||p.Data);if(!d)return null;
+    if(d<ini||d>=fim)return null;
+    return {dia:d.getDate(),desc:String(p.Descricao||'—'),valor:parseFloat(p.Valor||0)||0,pago:String(p.Status||'').toLowerCase()==='pago',loja:lSlug(p.Loja||'')};
+  }).filter(function(x){return x&&x.valor;});
+}
+function renCalContas(){
+  var grid=document.getElementById('calc-grid');if(!grid)return;
+  if(!calcMes){var h0=new Date();calcMes=new Date(h0.getFullYear(),h0.getMonth(),1);}
+  var mesNome=MESES_PT[calcMes.getMonth()]+'/'+calcMes.getFullYear();
+  sEl('calc-mes',mesNome.charAt(0).toUpperCase()+mesNome.slice(1));sEl('calc-cab-mes',mesNome);
+  var contas=calcContasDoMes(calcMes),porDia={};
+  contas.forEach(function(c){(porDia[c.dia]=porDia[c.dia]||[]).push(c);});
+  var tot=contas.reduce(function(s,c){return s+c.valor;},0),pend=contas.filter(function(c){return !c.pago;}).reduce(function(s,c){return s+c.valor;},0);
+  var lojasTxt=Array.from(lojasAtivas).map(function(l){return LNOMES[l]||l;}).join(', ');
+  var sub=contas.length+' contas · total '+fmt(tot)+' · falta pagar '+fmt(pend)+' · lojas: '+lojasTxt;
+  sEl('calc-sub',sub);sEl('calc-cab-sub',sub);
+  var hoje=new Date();hoje.setHours(0,0,0,0);
+  var ano=calcMes.getFullYear(),mes=calcMes.getMonth(),nDias=new Date(ano,mes+1,0).getDate(),ini=calcMes.getDay();
+  var h='<table class="calc-t"><thead><tr>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(d){return '<th>'+d+'</th>';}).join('')+'<th style="width:11%;text-align:right;">Semana</th></tr></thead><tbody>';
+  var dia=1-ini;
+  while(dia<=nDias){
+    var somaSem=0,qtdSem=0;h+='<tr>';
+    for(var k=0;k<7;k++,dia++){
+      if(dia<1||dia>nDias){h+='<td class="fora"></td>';continue;}
+      var dt=new Date(ano,mes,dia),lst=(porDia[dia]||[]).slice().sort(function(a,b){return b.valor-a.valor;});
+      var tDia=lst.reduce(function(s,c){return s+c.valor;},0);somaSem+=tDia;qtdSem+=lst.length;
+      var temVenc=lst.some(function(c){return !c.pago&&dt<hoje;}),temPend=lst.some(function(c){return !c.pago;});
+      var cor=!lst.length?'var(--light)':(temVenc?'var(--red)':(temPend?'var(--gold)':'var(--vf)'));
+      h+='<td class="'+(dt.getTime()===hoje.getTime()?'hoje':'')+'"><div class="calc-dia">'+dia+'</div>';
+      if(lst.length){
+        h+='<div class="calc-tot" style="color:'+cor+';">'+lst.length+(lst.length>1?' contas':' conta')+' · '+fmt(tDia)+'</div>';
+        lst.forEach(function(c,i){
+          var ci=c.pago?'var(--vf)':((dt<hoje)?'var(--red)':'var(--gold)');
+          h+='<div class="calc-it'+(i>=4?' calc-extra':'')+'"'+(i>=4?' style="display:none;"':'')+' title="'+esc(c.desc)+' — '+fmt(c.valor)+'"><span style="color:'+ci+';">'+(c.pago?'✓':'●')+'</span> '+esc(c.desc)+' · '+fmt(c.valor)+'</div>';
+        });
+        if(lst.length>4)h+='<div class="calc-it calc-mais" style="color:var(--light);">+'+(lst.length-4)+' (imprimir mostra todas)</div>';
+      }
+      h+='</td>';
+    }
+    h+='<td class="calc-sem">'+(qtdSem?qtdSem+' contas<br>'+fmt(somaSem):'—')+'</td></tr>';
+  }
+  h+='</tbody></table>';
+  grid.innerHTML=h;
+}
+function imprimirCalContas(){
+  var cc=document.getElementById('cc-calcontas');if(cc)cc.classList.remove('cc-collapsed');
+  renCalContas();
+  document.body.classList.add('print-cal');
+  var tirar=function(){document.body.classList.remove('print-cal');window.removeEventListener('afterprint',tirar);};
+  window.addEventListener('afterprint',tirar);
+  setTimeout(function(){window.print();},50);
+}
 function renderFinanceiro(){
   try{renContab();}catch(e){}
+  try{renCalContas();}catch(e){console.error('[calendario contas]',e);}
   var vendas=vendasValidas(gDL(D.vendas));
   var despesas=getFinDesp();
   var receita=vendas.reduce(function(s,r){return s+parseFloat(r.Total||0);},0);
