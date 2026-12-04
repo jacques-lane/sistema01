@@ -1327,6 +1327,8 @@ function baterPontoSeguro(nome, loja, tipoPonto, dispositivo, minutos) {
     return true;
   } else {
     showToast('Já existe uma batida de "' + tipoPonto + '" de ' + nome + ' há menos de ' + (minutos || PONTO_MIN_INTERVALO_MIN) + ' min. Ignorada para evitar duplicidade.', false, 'warn');
+    // 04/12/2026: a batida ignorada fica registrada no histórico (aba Movimentacoes), sem mexer no Ponto
+    enviarParaSheets({ tipo: 'log_ponto_ignorado', funcionario: nome, loja: loja, tipoPonto: tipoPonto, dispositivo: dispositivo });
     return false;
   }
 }
