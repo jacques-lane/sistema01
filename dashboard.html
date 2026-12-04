@@ -137,6 +137,12 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 .calc-dia{font-weight:700;font-size:12px;color:var(--grafite);}
 .calc-tot{font-weight:700;margin:2px 0 3px;}
 .calc-it{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 02/12/2026: calendário de marketing (Marketing) — mesmo modelo do calendário de contas a pagar */
+.calm-h{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--cream);color:var(--mid);margin-left:4px;}
+.calm-tema{font-size:10.5px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.calm-st{font-size:10px;font-weight:700;margin-top:3px;}
+.calm-leg{font-size:11px;color:var(--mid);margin-top:8px;line-height:1.6;}
+@media print{body.print-calm #folha-ponto-print{display:none !important;}body.print-calm #cal-mkt-print,body.print-calm #cal-mkt-print *{visibility:visible !important;}body.print-calm #cal-mkt-print{position:absolute;left:0;top:0;width:100%;}body.print-calm #calm-cab{display:block !important;}body.print-calm .calc-t td{height:auto;min-height:80px;}body.print-calm .calm-tema{-webkit-line-clamp:unset;display:block;}}
 @media print{body.print-cal #folha-ponto-print{display:none !important;}body.print-cal #cal-contas-print,body.print-cal #cal-contas-print *{visibility:visible !important;}body.print-cal #cal-contas-print{position:absolute;left:0;top:0;width:100%;}body.print-cal #calc-cab{display:block !important;}body.print-cal .calc-t td{height:auto;min-height:70px;}body.print-cal .calc-it{white-space:normal;}body.print-cal .calc-mais{display:none;}body.print-cal .calc-extra{display:block !important;}}
 .proj-card{border:1px solid var(--border);border-radius:var(--rs);margin-bottom:10px;overflow:hidden;}
 .proj-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;background:var(--cream);gap:10px;flex-wrap:wrap;}
@@ -377,12 +383,19 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         </div>
       </div>
       <div class="cc" style="margin-top:20px;">
-        <div class="ch"><div><div class="ct">📊 Canal de venda e origem dos clientes</div><div class="csb">Canal = Presencial / WhatsApp marcado no PDV (registrado desde 10/10/2026) · Origem = resposta "Como nos conheceu?" na venda · Veio por = resposta da venda (desde 20/11/2026), mede campanhas com cliente novo e antigo; venda sem resposta não entra no % · respeita loja e período</div></div></div>
+        <div class="ch"><div><div class="ct">📊 Compradores, canal de venda e origem</div><div class="csb">Respeita loja e período. <b>Comprador</b> = cada telefone que comprou no dia (várias vendas da mesma pessoa no mesmo dia contam 1; venda sem telefone conta 1 como "sem identificação"; canceladas não contam). <b>Novo</b> = primeira compra registrada naquele dia; <b>já era cliente</b> = tinha compra em dia anterior (qualquer loja) ou respondeu "Já era cliente". <b>Como nos conheceu</b> = resposta gravada no cadastro de quem comprou no período. Canal = Presencial / WhatsApp (desde 10/10/2026). Veio por = resposta da venda (desde 20/11/2026). Respostas em branco aparecem à parte e não entram no %.</div></div></div>
+        <div id="vg-comp-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
           <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Canal de venda</div><div id="vg-canal"><div class="empty">Carregue os dados</div></div></div>
           <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Como nos conheceu</div><div id="vg-origem"><div class="empty">Carregue os dados</div></div></div>
           <div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Veio por mensagem ou post nosso?</div><div id="vg-veiopor"><div class="empty">Carregue os dados</div></div></div>
         </div>
+        <div style="margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:12px;font-weight:700;color:var(--mid);">📈 Evolução dia a dia (compradores)</div>
+          <select id="vg-evo-tipo" onchange="renCompradores()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:12px;outline:none;"><option value="novo">Novos x já clientes</option><option value="canal">Canal de venda</option><option value="origem">Como nos conheceu</option></select>
+          <span style="font-size:11px;color:var(--light);">sem período escolhido = últimos 30 dias · domingo sem venda aparece vazio</span>
+        </div>
+        <div style="position:relative;height:240px;margin-top:8px;"><canvas id="vg-evo"></canvas></div>
       </div>
     </div>
 
@@ -767,6 +780,18 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         <div class="ch"><div><div class="ct">📈 Vendas x Campanhas</div><div class="csb">Faturamento por dia (lojas do filtro, últimos 120 dias + próximos 45) · faixas coloridas = período de cada campanha · compare com a média fora das campanhas</div></div></div>
         <div style="height:240px;"><canvas id="c-mk"></canvas></div>
         <div id="mk-camp-res" style="margin-top:10px;"></div>
+      </div>
+      <!-- 02/12/2026: calendário mensal de marketing (imprimível) — mesmo modelo do calendário de contas a pagar; regras no ℹ️ Regras -->
+      <div class="cc" id="cc-calmkt" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">🗓️ Calendário de marketing</div><div class="csb" id="calm-sub">—</div></div>
+          <div style="display:flex;gap:6px;align-items:center;"><button class="calc-btn" onclick="event.stopPropagation();calmMudaMes(-1)">◀</button><span id="calm-mes" style="font-weight:700;font-size:13px;min-width:120px;text-align:center;">—</span><button class="calc-btn" onclick="event.stopPropagation();calmMudaMes(1)">▶</button><button class="calc-btn" onclick="event.stopPropagation();calmToggleRegras()">ℹ️ Regras</button><button class="calc-btn" onclick="event.stopPropagation();imprimirCalMkt()">🖨 Imprimir</button><span class="cc-tgl">▾</span></div>
+        </div>
+        <div class="cc-body"><div id="cal-mkt-print">
+          <div id="calm-cab" style="display:none;font-family:'Sora',sans-serif;margin-bottom:8px;"><b style="font-size:16px;">Mayse Flores &amp; Garden — Calendário de marketing · <span id="calm-cab-mes"></span></b><div style="font-size:11px;" id="calm-cab-sub"></div></div>
+          <div id="calm-regras" style="display:none;font-size:12px;background:var(--cream);border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.5;"></div>
+          <div class="tw" id="calm-grid"><div class="empty">Carregando…</div></div>
+          <div class="calm-leg" id="calm-leg"></div>
+        </div></div>
       </div>
       <div class="cc" style="margin-bottom:20px;">
         <div class="ch"><div><div class="ct">🗓️ Próximos posts</div><div class="csb">Calendário do mês (pasta marketing/AAAA-MM) · status atualizado na rotina semanal</div></div></div>
@@ -1286,12 +1311,81 @@ function renFrentes(){
     '<br><b>Regras:</b> 1 Produto = ficha com custo e preço definido no catálogo (produtos/Catalogo_Produtos_Mayse.xlsx) · 2 Artes = imagem na pasta do produto (artes/ ou fotos/) · 3 Estoque = item no Estoque do sistema com quantidade ou sob encomenda (● = cadastrado com zero) · 4 No site = conferido no navegador (data na célula) · 5 Faturamento = vendas no período do filtro que citam o produto (e-commerce: só vendas com canal site). ✓ = todos os produtos da frente prontos; ● = parte. Avanço = etapas prontas (✓ = 1, ● = ½) ÷ etapas que se aplicam. Estoque e faturamento seguem os filtros de loja e período. Catálogo e artes atualizados em '+esc(FRENTES.gerado_em||'')+'.</div>';
 }
 
+/* ── CALENDÁRIO DE MARKETING (02/12/2026, pedido Jax) ──
+   Mesmo modelo do calendário de contas a pagar: mês em grade (Dom→Sáb nas colunas, semanas nas linhas) + coluna Semana.
+   Fonte: marketing.json → calendario (mantido pelo Claude a partir de marketing/AAAA-MM/Calendario_e_Metricas_AAAA-MM.xlsx)
+   + aba MarketingDiario (Post_Status gravado pela rotina). Respeita o filtro de LOJA lá de cima. Regras visíveis no ℹ️ Regras. */
+var calmMes=null;
+var CALM_ST={pub:['✓','var(--vf)','publicado'],nao:['✗','var(--red)','não saiu'],falta:['●','#C97A1A','falta foto/vídeo'],apr:['●','#1e63c9','aprovado'],agu:['●','var(--gold)','aguardando aprovação']};
+var CALM_REGRAS='<b>Regras do calendário de marketing</b><br>• <b>Fonte:</b> calendário do mês (planilha <b>marketing/AAAA-MM/Calendario_e_Metricas</b>, publicada no marketing.json) e o status gravado pela rotina automática (aba MarketingDiario).<br>• <b>Filtro:</b> vale o filtro de <b>loja</b> lá de cima (post "Ambas" aparece sempre). O filtro de período <b>não</b> vale aqui — o mês é escolhido nas setas ◀ ▶.<br>• <b>Cada dia:</b> horário do post (rodízio 09h / 12h / 18h, para descobrir qual dá mais engajamento), tipo (📷 foto · 🎬 vídeo · 📱 stories) e tema.<br>• <b>Status</b> (nesta ordem): <span style="color:var(--vf);">✓ verde = publicado</span> (status feito/manual ou registro da rotina) · <span style="color:var(--red);">✗ vermelho = dia já passou e não saiu</span> · <span style="color:#C97A1A;">● laranja = falta foto/vídeo</span> · <span style="color:#1e63c9;">● azul = aprovado pela Mayse, sai sozinho no horário</span> · <span style="color:var(--gold);">● amarelo = aguardando aprovação da Mayse</span>.<br>• <b>Coluna Semana:</b> posts da semana e quantos já foram publicados (só dias do mês exibido).<br>• <b>Topo:</b> total de posts do mês e quantos em cada status. Toque/passe o mouse no dia para ver a legenda.';
+function calmToggleRegras(){var e=document.getElementById('calm-regras');if(!e)return;e.innerHTML=CALM_REGRAS;e.style.display=e.style.display==='none'?'block':'none';}
+function calmMudaMes(n){if(!calmMes){var h=new Date();calmMes=new Date(h.getFullYear(),h.getMonth(),1);}calmMes=new Date(calmMes.getFullYear(),calmMes.getMonth()+n,1);renCalMkt();}
+function calmStatus(c,dt,hoje,stDia){
+  var st=String(stDia||c.status||'').toLowerCase();
+  if(/feito|publicad|\bmanual\b|\bauto\b|agendad/.test(st)&&!/pendente|sem arte|n[ãa]o saiu/.test(st))return 'pub';
+  if(dt<hoje)return 'nao';
+  if(/falta/.test(String(c.status||'').toLowerCase())&&!c.arte)return 'falta';
+  if(c.arte||/aprovad/.test(st))return 'apr';
+  return 'agu';
+}
+function calmTipo(c){var t=String(c.tipo||'')+' '+String(c.rede||'');if(/^Instagram Stories/i.test(c.rede||''))return '📱';if(/V[ÍI]DEO|reels|tiktok|shorts/i.test(t))return '🎬';return '📷';}
+function renCalMkt(){
+  var grid=document.getElementById('calm-grid');if(!grid)return;
+  if(MKT===null){carregarMarketing().then(renCalMkt);return;}
+  if(!calmMes){var h0=new Date();calmMes=new Date(h0.getFullYear(),h0.getMonth(),1);}
+  var mesNome=MESES_PT[calmMes.getMonth()]+'/'+calmMes.getFullYear();
+  sEl('calm-mes',mesNome.charAt(0).toUpperCase()+mesNome.slice(1));sEl('calm-cab-mes',mesNome);
+  var stDia={};(MKT_DIA||[]).forEach(function(x){if(x.Rede==='Post'&&x.Post_Status)stDia[x.Data]=x.Post_Status;});
+  var hoje=new Date();hoje.setHours(0,0,0,0);
+  var ano=calmMes.getFullYear(),mes=calmMes.getMonth(),nDias=new Date(ano,mes+1,0).getDate(),ini=calmMes.getDay();
+  var porDia={},cont={pub:0,nao:0,falta:0,apr:0,agu:0},n=0;
+  ((MKT&&MKT.calendario)||[]).filter(mkCalLojaOk).forEach(function(c){
+    var d=parsePtD(c.data);if(!d||d.getFullYear()!==ano||d.getMonth()!==mes)return;
+    var k=calmStatus(c,d,hoje,stDia[c.data]);cont[k]++;n++;
+    (porDia[d.getDate()]=porDia[d.getDate()]||[]).push({c:c,k:k});
+  });
+  var sub=n+' posts · '+cont.pub+' publicados · '+cont.apr+' aprovados · '+cont.agu+' aguardando aprovação · '+cont.falta+' sem foto/vídeo'+(cont.nao?' · '+cont.nao+' não saíram':'');
+  sEl('calm-sub',sub);sEl('calm-cab-sub',sub);
+  var h='<table class="calc-t"><thead><tr>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(function(d){return '<th>'+d+'</th>';}).join('')+'<th style="width:11%;text-align:right;">Semana</th></tr></thead><tbody>';
+  var dia=1-ini;
+  while(dia<=nDias){
+    var qSem=0,pSem=0;h+='<tr>';
+    for(var k=0;k<7;k++,dia++){
+      if(dia<1||dia>nDias){h+='<td class="fora"></td>';continue;}
+      var dt=new Date(ano,mes,dia),lst=porDia[dia]||[];
+      h+='<td class="'+(dt.getTime()===hoje.getTime()?'hoje':'')+'"><div class="calc-dia">'+dia+'</div>';
+      lst.forEach(function(it){
+        var c=it.c,s=CALM_ST[it.k];qSem++;if(it.k==='pub')pSem++;
+        var tip=(c.tema||'')+' — '+(c.rede||'')+(c.loja&&!/ambas/i.test(c.loja)?' (só '+c.loja+')':'')+'\n\n'+(c.legenda||'')+(c.status?'\n\nStatus: '+c.status:'');
+        h+='<div title="'+esc(tip)+'" style="cursor:help;">'+(c.horario?'<span class="calm-h">'+esc(c.horario)+'</span> ':'')+calmTipo(c)+
+          '<div class="calm-tema">'+esc(c.tema||'—')+'</div>'+
+          '<div class="calm-st" style="color:'+s[1]+';">'+s[0]+' '+s[2]+'</div>'+
+          ((String(c.link||'').match(/https?:\/\/[^\s|]+/)||[])[0]&&it.k==='pub'?'<a href="'+esc((String(c.link).match(/https?:\/\/[^\s|]+/)||[])[0])+'" target="_blank" rel="noopener" style="font-size:10px;">ver post ↗</a>':'')+'</div>';
+      });
+      h+='</td>';
+    }
+    h+='<td class="calc-sem">'+(qSem?qSem+(qSem>1?' posts':' post')+'<br><span style="font-weight:400;">'+pSem+' publicado'+(pSem===1?'':'s')+'</span>':'—')+'</td></tr>';
+  }
+  h+='</tbody></table>';
+  grid.innerHTML=n?h:'<div class="empty">Sem calendário para '+esc(mesNome)+' (o Claude publica o do mês no marketing.json)</div>';
+  sEl('calm-leg','');var lg=document.getElementById('calm-leg');
+  if(lg)lg.innerHTML=Object.keys(CALM_ST).map(function(k){var s=CALM_ST[k];return '<span style="color:'+s[1]+';font-weight:700;">'+s[0]+'</span> '+s[2];}).join(' · ')+' · 📷 foto · 🎬 vídeo · 📱 stories · horário em rodízio 09h/12h/18h';
+}
+function imprimirCalMkt(){
+  var cc=document.getElementById('cc-calmkt');if(cc)cc.classList.remove('cc-collapsed');
+  renCalMkt();
+  document.body.classList.add('print-calm');
+  var tirar=function(){document.body.classList.remove('print-calm');window.removeEventListener('afterprint',tirar);};
+  window.addEventListener('afterprint',tirar);
+  setTimeout(function(){window.print();},50);
+}
 var MK_CORES=['rgba(201,122,26,.16)','rgba(59,91,201,.14)','rgba(156,86,184,.14)','rgba(131,171,51,.18)'];
 function renMarketing(){
   if(MKT===null){carregarMarketing().then(renMarketing);return;}
   var m=MKT||{},camp=m.campanhas||[],met=(m.metricas||[]).slice(),cal=(m.calendario||[]).map(function(c){return Object.assign({},c);}),pl=m.plano||{};
   var hoje=new Date();hoje.setHours(0,0,0,0);
   renMktDiario();
+  try{renCalMkt();}catch(e){console.error('[calendario marketing]',e);}
   if(MKT_DIA&&MKT_DIA.length){
     var stDia={};MKT_DIA.forEach(function(x){if(x.Rede==='Post'&&x.Post_Status)stDia[x.Data]=x.Post_Status;else if(x.Rede!=='Post'&&x.Seguidores!==''&&x.Seguidores!==undefined)met.push({data:x.Data,rede:x.Rede,seguidores:x.Seguidores,alcance:x.Alcance_7d,interacoes:x.Interacoes_7d});});
     cal.forEach(function(c){if(stDia[c.data])c.status=stDia[c.data];});
@@ -1770,10 +1864,79 @@ function renCanais(){
   vendasValidas(gDL(D.vendas)).forEach(function(v){var k=String(v.Canal||'').trim();if(!k){semCanal++;return;}c[k]=c[k]||{n:0,v:0};c[k].n++;c[k].v+=parseFloat(v.Total||0);});
   var it=Object.keys(c).map(function(k){return{k:k,n:c[k].n,v:c[k].v};}).sort(function(a,b){return b.n-a.n;});
   el.innerHTML=(it.length?barrasPct(it,'var(--vj)'):'<div class="empty">Nenhuma venda com canal no período</div>')+(semCanal?'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+semCanal+' venda(s) sem canal (antes de 10/10 ou lançamento manual) não entram no %</div>':'');
-  var o={},resp=0,tot=0;
-  gLojaOnly(D.clientes).forEach(function(cl){tot++;var k=String(cl.Como_Conheceu||'').trim();if(!k)return;resp++;o[k]=(o[k]||0)+1;});
-  var it2=Object.keys(o).map(function(k){return{k:k,n:o[k]};}).sort(function(a,b){return b.n-a.n;});
-  el2.innerHTML=(it2.length?barrasPct(it2,'var(--gold)'):'<div class="empty">Ainda sem respostas — a pergunta aparece no PDV na hora da venda</div>')+'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+resp+' de '+tot+' clientes responderam</div>';
+  // 04/12/2026: origem = cadastro de QUEM COMPROU no período/loja (antes somava todos os clientes, sem período)
+  var o={},semResp=0,semId=0;
+  compradoresPeriodo().forEach(function(b){
+    if(b.semId){semId++;return;}
+    var k=b.origem;if(!k){semResp++;return;}
+    o[k]=o[k]||{n:0,v:0};o[k].n++;o[k].v+=b.v;
+  });
+  var it2=Object.keys(o).map(function(k){return{k:k,n:o[k].n,v:o[k].v};}).sort(function(a,b){return b.n-a.n;});
+  el2.innerHTML=(it2.length?barrasPct(it2,'var(--gold)'):'<div class="empty">Nenhum comprador do período respondeu</div>')+'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+semResp+' comprador(es) sem resposta'+(semId?' · '+semId+' venda(s) sem identificação':'')+' — não entram no %</div>';
+}
+/* ── 04/12/2026: COMPRADORES (novo x já cliente) + evolução dia a dia ──
+   Regras (também escritas no subtítulo do card):
+   - comprador = telefone (últimos 9 dígitos) + dia; várias vendas da mesma pessoa no dia = 1;
+     venda sem telefone (ou "Cliente não identificado") = 1 comprador "sem identificação";
+   - novo = não tem venda válida em dia anterior (qualquer loja, exceto "pessoal") e não respondeu "Já era cliente";
+   - origem = Como_Conheceu do cadastro (aba Clientes); canal = Canal da venda. */
+function telKey(t){var d=String(t||'').replace(/\D/g,'');return d.length>=8?d.slice(-9):'';}
+var _compCache=null;
+function primeiraCompraPorTel(){
+  if(_compCache&&_compCache.n===(D.vendas||[]).length)return _compCache.m;
+  var m={};
+  vendasValidas(D.vendas||[]).forEach(function(v){
+    if(lSlug(v.Loja||'')==='pessoal')return;
+    var k=telKey(v.Telefone);if(!k)return;var d=parsePtD(v.Data);if(!d)return;
+    var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    if(!(k in m)||t<m[k])m[k]=t;
+  });
+  _compCache={n:(D.vendas||[]).length,m:m};return m;
+}
+function origemPorTel(){var o={};(D.clientes||[]).forEach(function(c){var k=telKey(c.Telefone);if(k)o[k]=String(c.Como_Conheceu||'').trim();});return o;}
+function compradoresDe(vendas){
+  var prim=primeiraCompraPorTel(),orig=origemPorTel(),por={},lista=[];
+  vendasValidas(vendas).forEach(function(v){
+    if(lSlug(v.Loja||'')==='pessoal')return;
+    var d=parsePtD(v.Data);if(!d)return;var dia=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    var k=telKey(v.Telefone);if(/n[aã]o identificad/i.test(String(v.Cliente||'')))k='';
+    var tot=parseFloat(v.Total||0)||0,canal=String(v.Canal||'').trim();
+    if(!k){lista.push({dia:dia,semId:true,v:tot,canal:canal,tipo:'Sem identificação',origem:''});return;}
+    var ch=dia+'|'+k;
+    if(por[ch]){por[ch].v+=tot;return;}
+    var og=orig[k]||'',novo=prim[k]===dia&&og!=='Já era cliente';
+    por[ch]={dia:dia,semId:false,v:tot,canal:canal,tipo:novo?'Novo':'Já era cliente',origem:og};lista.push(por[ch]);
+  });
+  return lista;
+}
+function compradoresPeriodo(){return compradoresDe(gDL(D.vendas));}
+var _cEvo=null;
+function renCompradores(){
+  var kEl=document.getElementById('vg-comp-kpis');if(!kEl)return;
+  var bs=compradoresPeriodo(),g={'Novo':{n:0,v:0},'Já era cliente':{n:0,v:0},'Sem identificação':{n:0,v:0}};
+  bs.forEach(function(b){g[b.tipo].n++;g[b.tipo].v+=b.v;});
+  var kp=function(l,o,c,sub){return '<div style="border-radius:10px;padding:10px 12px;background:'+c+';color:#fff;"><div style="font-size:11px;opacity:.9">'+l+'</div><div style="font-size:20px;font-weight:700;">'+o+'</div><div style="font-size:11px;opacity:.9">'+sub+'</div></div>';};
+  var tot=bs.length,totV=bs.reduce(function(a,b){return a+b.v;},0);
+  kEl.innerHTML=kp('Compradores',tot,'#3B6D11',fmt(totV))+kp('Novos',g['Novo'].n,'#B7791F',fmt(g['Novo'].v)+(tot?' · '+Math.round(g['Novo'].n/tot*100)+'%':''))+kp('Já eram clientes',g['Já era cliente'].n,'#2C6E9B',fmt(g['Já era cliente'].v)+(tot?' · '+Math.round(g['Já era cliente'].n/tot*100)+'%':''))+kp('Sem identificação',g['Sem identificação'].n,'#7a7a7a',fmt(g['Sem identificação'].v));
+  // gráfico dia a dia
+  var cv=document.getElementById('vg-evo');if(!cv||!window.Chart)return;
+  var tipo=(document.getElementById('vg-evo-tipo')||{}).value||'novo';
+  var hoje=new Date();hoje.setHours(0,0,0,0);
+  var ini=perDe?new Date(perDe.getFullYear(),perDe.getMonth(),perDe.getDate()):new Date(hoje.getTime()-29*86400000);
+  var fim=perAte?new Date(perAte.getFullYear(),perAte.getMonth(),perAte.getDate()):hoje;
+  if(fim>hoje)fim=hoje;
+  var dias=[];for(var t=new Date(ini);t<=fim;t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1))dias.push(t.getTime());
+  var base=perDe||perAte?bs:compradoresDe(gLojaOnly(D.vendas).filter(function(v){var d=parsePtD(v.Data);return d&&d.getTime()>=ini.getTime();}));
+  var cat=function(b){if(tipo==='novo')return b.tipo;if(tipo==='canal')return b.canal||'Sem canal';return b.semId?'Sem identificação':(b.origem||'Sem resposta');};
+  var cont={};base.forEach(function(b){var c=cat(b);cont[c]=cont[c]||{};cont[c][b.dia]=(cont[c][b.dia]||0)+1;});
+  var ordem=Object.keys(cont).sort(function(a,b){var sa=0,sb=0;Object.keys(cont[a]).forEach(function(k){sa+=cont[a][k];});Object.keys(cont[b]).forEach(function(k){sb+=cont[b][k];});return sb-sa;});
+  var fixas={'Novo':'#B7791F','Já era cliente':'#2C6E9B','Sem identificação':'#9e9e9e','Sem resposta':'#cfcfcf','Sem canal':'#cfcfcf','Presencial':'#3B6D11','WhatsApp':'#25A244'};
+  var pal=['#3B6D11','#2C6E9B','#B7791F','#7A5BA6','#C0516F','#1a73e8','#25A244','#E07B39','#5f6368','#8D6E63'],pi=0;
+  var ds=ordem.map(function(c){return{label:c,data:dias.map(function(d){return cont[c][d]||0;}),backgroundColor:fixas[c]||pal[(pi++)%pal.length],stack:'s'};});
+  if(_cEvo){try{_cEvo.destroy();}catch(e){}}
+  _cEvo=new Chart(cv.getContext('2d'),{type:'bar',data:{labels:dias.map(function(t){var x=new Date(t);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0');}),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{font:{size:11}}},tooltip:{mode:'index',intersect:false,filter:function(i){return i.raw>0;}}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10},maxTicksLimit:15,color:'#999'}},y:{stacked:true,beginAtZero:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10},color:'#999',precision:0},border:{display:false}}}}});
 }
 /* 20/11/2026: coluna Veio_Por da aba Vendas ("Veio por mensagem ou post nosso?").
    % = vendas com essa resposta ÷ vendas respondidas no período/loja; R$ = soma do Total. */
@@ -1817,6 +1980,7 @@ function renVisao(){
   if(ADS===null)carregarAds();else renAds();
   try{renCanais();}catch(e){}
   try{renVeioPor();}catch(e){}
+  try{renCompradores();}catch(e){}
   var vnd=gDL(D.vendas),pag=gLojaOnly(D.pagamentos); // pag: nao filtra por periodo (kv-ap e Proximos vencimentos sao "sempre atuais")
   var fat=vnd.reduce(function(s,v){return s+parseFloat(v.Total||0);},0),qtd=vendasValidas(vnd).length;
   sEl('kv-fat',fmt(fat));sEl('kv-vnd',qtd);sEl('kv-tkt',fmt(qtd?fat/qtd:0));
