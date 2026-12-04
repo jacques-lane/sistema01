@@ -816,6 +816,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title">🔒 Fechar caixa</div>
+    <div id="fc-qual" style="font-size:13px;color:#666;margin:-6px 0 12px;"></div>
     <div class="recibo-meta" style="margin-bottom:14px;">
       <div class="recibo-row"><span class="recibo-label">Abertura</span><span id="fc-abertura">R$ 0,00</span></div>
       <div class="recibo-row"><span class="recibo-label">Vendas em dinheiro hoje</span><span id="fc-vendas">R$ 0,00</span></div>
@@ -1178,7 +1179,12 @@ function caixaLocalRecuperar(respCaixa, hoje, loja) {
 
 function verificarPonto() {
   var hoje = new Date().toLocaleDateString('pt-BR');
-  var lojaCheck = localStorage.getItem('mayse_v3_caixaloja') || pdvLoja;
+  // 30/11/2026: a loja guardada no aparelho só vale se o caixa foi aberto/achado
+  // HOJE neste aparelho. Antes valia a de qualquer dia: o iPhone da Mayse, que
+  // tinha aberto Juquiá no sábado, na segunda entrou sozinho no caixa da Marina
+  // e, ao "fechar pra trocar de loja", fechou o caixa de Juquiá.
+  var mkHoje = caixaLocalObter();
+  var lojaCheck = (mkHoje && mkHoje.data === hoje && mkHoje.loja) ? mkHoje.loja : pdvLoja;
   apiGet('Caixa', 'loja=' + lojaCheck).then(function(d) {
     // 21/10/2026 (backlog 89): sem resposta do servidor (offline/sinal fraco) e o
     // aparelho já tem ponto+caixa de hoje -> entra direto. Antes caía na tela de
@@ -1470,6 +1476,9 @@ function abrirFecharCaixa() {
     if (naFila) showToast('Inclui ' + naFila + ' lançamento(s) em dinheiro que ainda estão no aparelho', false, 'warn');
     var esperado = parseFloat(linha.Valor_Abertura || 0) + totalDinheiro - totalGastos;
     window._caixaEsperado = esperado;
+    // 30/11/2026: deixa claro QUAL caixa vai ser fechado (loja, quem abriu e quando)
+    document.getElementById('fc-qual').textContent = 'Caixa de ' + (LOJA_NOMES[lojaCaixa] || lojaCaixa) +
+      (linha.Funcionario_Abertura ? ' · aberto por ' + linha.Funcionario_Abertura + (linha.Hora_Abertura ? ' às ' + linha.Hora_Abertura : '') : '');
     document.getElementById('fc-abertura').textContent = 'R$ ' + fmt(linha.Valor_Abertura);
     document.getElementById('fc-vendas').textContent = 'R$ ' + fmt(totalDinheiro);
     document.getElementById('fc-gastos').textContent = '- R$ ' + fmt(totalGastos);
@@ -1488,14 +1497,16 @@ function confirmarFecharCaixa() {
   var esperado = window._caixaEsperado || 0;
   var dif = contado - esperado;
   var lojaCaixa = sessaoLoja || pdvLoja;
-  enviarParaSheets({ tipo: 'fechar_caixa', funcionario: operador, loja: lojaCaixa, valorFechamento: contado, valorEsperado: esperado, diferenca: dif });
-  baterPontoSeguro(operador, lojaCaixa, 'Saida', pdvNome);
+  var envioFech = enviarParaSheets({ tipo: 'fechar_caixa', funcionario: operador, loja: lojaCaixa, valorFechamento: contado, valorEsperado: esperado, diferenca: dif });
   document.getElementById('modal-fechar-caixa').classList.remove('open');
   localStorage.removeItem('mayse_v3_pontodata');
   localStorage.removeItem('mayse_v3_caixaloja');
   caixaLocalLimpar();
   showToast('Caixa fechado. Diferença: R$ ' + fmt(dif));
-  setTimeout(function() { location.reload(); }, 1500);
+  // 30/11/2026: só recarrega depois que o fechamento e o ponto saíram (ou 6 s),
+  // pra o envio não ser cortado e virar um item de fila reenviado no dia seguinte.
+  Promise.all([envioFech, baterPontoSeguro(operador, lojaCaixa, 'Saida', pdvNome)])
+    .catch(function(){}).then(function() { setTimeout(function() { location.reload(); }, 300); });
 }
 
 function atualizarHeaderLoja() {
@@ -1686,6 +1697,14 @@ async function filaProcessar() {
       var item = fila[k];
       if (item.recusado && Date.now() - (item.ultimaTentativa || 0) < FILA_RETRY_RECUSADO_MS) continue;
       if (item.enviandoDesde && Date.now() - item.enviandoDesde < 25000) continue; // 24/11: envio direto ainda tentando
+      // 30/11/2026: abertura/fechamento de caixa e ponto de um dia ANTERIOR não são
+      // reenviados. O servidor fecha "o caixa aberto de hoje", então um fechamento
+      // de ontem que ficou na fila fechava o caixa recém-aberto de manhã (25 e 26/11).
+      if (/^(abrir_caixa|fechar_caixa|bater_ponto)$/.test((item.dados || {}).tipo || '') &&
+          new Date(item.criadoEm).toLocaleDateString('pt-BR') !== new Date().toLocaleDateString('pt-BR')) {
+        filaAtualizarItem(item.id, function(){ return null; });
+        continue;
+      }
       var res = await postServidor(Object.assign({_rid: item.id}, item.dados));
       if (res.ok) {
         filaAtualizarItem(item.id, function(){ return null; });
