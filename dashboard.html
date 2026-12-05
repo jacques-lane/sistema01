@@ -473,6 +473,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
           <ol style="margin:6px 0 0 18px;padding:0;">
             <li><b>Empresa ou Pessoal:</b> decide a coluna <b>Grupo</b> da aba Pagamentos. Grupo vazio → decide a <b>Loja</b> ("pessoal" = Pessoal; as demais = Empresa).</li>
             <li><b>Empresa:</b> a coluna <b>Categoria</b> precisa ser uma destas 5: Deduções da Receita · Custos/CMV · Despesas Operacionais - Administrativas · Despesas Operacionais - Vendas · Resultado Financeiro. Qualquer outra vai para <b>⚠ Não categorizado</b> (clique na linha pra ver quais e o nº da linha na planilha). O detalhe ▸ de cada categoria é a coluna <b>Subcategoria</b>, que precisa ser uma das cadastradas para aquela Categoria na aba <b>Categorias</b> (ex.: "Compra de Mercadorias" e "Frete e viagem de compras" só existem em Custos/CMV). Combinação fora da aba aparece no aviso abaixo da tabela.</li>
+            <li><b>Pessoal — empréstimos e venda de bens (04/12/2026):</b> dinheiro de empréstimo (aba Vendas, loja "pessoal", Categoria <b>Empréstimos</b> ou descrição começando com "Empréstimo") e de venda de bem (Categoria <b>Venda de bem</b>, ex.: Fiorino) <b>não é renda</b>: sai de Receitas e aparece no bloco "Empréstimos e venda de bens". As parcelas (Subcategoria <b>Pagamento de empréstimos</b>) também saem das Despesas — só os <b>juros</b> ficam como despesa ("Juros de empréstimos"), senão a compra feita com o dinheiro emprestado contaria duas vezes. <b>Juros por parcela</b> = (soma de todas as parcelas do empréstimo − valor recebido) ÷ nº de parcelas. O empréstimo é reconhecido pelo nome da parcela sem o número e sem o que está entre parênteses (ex.: "Consignado 03/10" → "consignado"; "Parcelamento fatura C6 (venc. 10/11) 1/2" → "parcelamento fatura c6"); a entrada na aba Vendas precisa ter esse nome na descrição. Parcela sem entrada correspondente conta inteira como juros. <b>Acumulado (Pessoal)</b> = resultado real (sem empréstimos/bens); <b>Acumulado em caixa</b> = resultado + empréstimos + venda de bens − parcelas pagas (sem juros); <b>Dívida em aberto</b> = parcelas com vencimento depois do mês, dos empréstimos já recebidos.</li>
             <li><b>Pessoal:</b> fica no quadro próprio "DRE — Pessoal", abaixo deste, e não depende do filtro de loja (só do período). Categoria deve ser "Despesas"; o detalhe é a Subcategoria (Alimentação, Moradia, Lazer…). Se vier outra categoria, conta no Pessoal e aparece no aviso abaixo desta tabela.</li>
             <li><b>Custos/CMV</b> = tudo que é preciso para a mercadoria chegar à loja: a compra (Compra de Mercadorias) e o frete/viagem de compra (combustível, pedágio e lanche da ida ao Ceagesp). Entrega para cliente é Desp. Op. Vendas › Transporte/Entrega.</li>
             <li>Lançamento antigo com Categoria "Compra de Mercadorias" conta como Custos/CMV. Compras antigas da aba Compras também entram como Custos/CMV › Compra de Mercadorias.</li>
@@ -2669,7 +2670,7 @@ function renderDREMensal(){
   // 28/11/2026: orçamento do Pessoal (Loja "pessoal", Categoria "Pessoal › Subcategoria") — não depende do filtro de loja
   (D.metas||[]).forEach(function(m){
     var c=String(m.Categoria||'').trim();if(c.indexOf('Pessoal › ')!==0||!(m.AnoMes in metaPorMes))return;
-    var sc=c.slice(10).trim();(orcPesPorSubMes[sc]=orcPesPorSubMes[sc]||zeroMap())[m.AnoMes]+=parseFloat(m.ValorMeta||0);
+    var sc=c.slice(10).trim();if(sc==='Pagamento de empréstimos')return;(orcPesPorSubMes[sc]=orcPesPorSubMes[sc]||zeroMap())[m.AnoMes]+=parseFloat(m.ValorMeta||0);
   });
   metas.forEach(function(m){
     if(!(m.AnoMes in metaPorMes))return;
@@ -2680,9 +2681,23 @@ function renderDREMensal(){
   });
 
   // ── Receitas Pessoal = Vendas loja="pessoal", com detalhe por Categoria (Salário/Pro Labore/etc) ──
+  // 04/12/2026: empréstimos e venda de bens não são renda (regra no ℹ️ Regras)
+  var empRecPorMes=zeroMap(),bensPorMes=zeroMap(),amortPorMes=zeroMap(),amortPlanPorMes=zeroMap();
+  function naoRendaTipo(v){var c=String(v.Categoria||'').trim();if(c==='Venda de bem')return 'bem';if(c==='Empréstimos'||/^empr[eé]stimo/i.test(String(v.Produtos||'').trim()))return 'emp';return '';}
+  function chaveEmp(desc){return String(desc||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b\d{1,2}\s*\/\s*\d{1,2}\b/g,' ').replace(/[-–·]+/g,' ').replace(/\s+/g,' ').trim();}
+  var EMP={}; // chave -> {rec, prim (Date da 1ª entrada), tot, n}
+  var parcelasEmp=pagtosFundidos().filter(function(p){var g=String(p.Grupo||'').trim()||(lSlug(p.Loja||'')==='pessoal'?'Pessoal':'Empresa');return g==='Pessoal'&&String(p.Subcategoria||'').trim()==='Pagamento de empréstimos';});
+  parcelasEmp.forEach(function(p){var ch=chaveEmp(p.Descricao);var e=EMP[ch]=EMP[ch]||{rec:0,prim:null,tot:0,n:0};e.tot+=parseFloat(p.Valor||0);e.n++;});
+  (D.vendas||[]).forEach(function(v){
+    if(lSlug(v.Loja||'')!=='pessoal'||naoRendaTipo(v)!=='emp')return;
+    var txt=String(v.Produtos||'').toLowerCase(),d=parsePtD(v.Data);
+    Object.keys(EMP).forEach(function(ch){if(ch&&txt.indexOf(ch)>=0){var e=EMP[ch];e.rec+=parseFloat(v.Total||0);if(d&&(!e.prim||d<e.prim))e.prim=d;}});
+  });
+  function jurosParcela(p){var e=EMP[chaveEmp(p.Descricao)],val=parseFloat(p.Valor||0);if(!e||!(e.rec>0)||!e.n)return val;return Math.min(val,Math.max(0,(e.tot-e.rec)/e.n));}
   var receitaPesPorMes=zeroMap(),receitaPesCatPorMes={},receitaPesCatSet={};
   vendasPes.forEach(function(v){
     var d=parsePtD(v.Data);if(!d)return;var k=chaveMes(d);if(!(k in receitaPesPorMes))return;
+    var nr=naoRendaTipo(v);if(nr){(nr==='emp'?empRecPorMes:bensPorMes)[k]+=parseFloat(v.Total||0);return;}
     receitaPesPorMes[k]+=parseFloat(v.Total||0);
     var cat=String(v.Categoria||'Outros').trim()||'Outros';
     receitaPesCatSet[cat]=true;
@@ -2716,9 +2731,11 @@ function renderDREMensal(){
     if(grp==='Pessoal'){
       if(catRaw!=='Despesas')dreConferir.push({p:p,motivo:'Grupo Pessoal com Categoria "'+(catRaw||'vazia')+'" (deveria ser "Despesas")'});
       else if(temPares&&subRaw&&!parValido['Despesas›'+subRaw])dreConferir.push({p:p,motivo:'Subcategoria "'+subRaw+'" não existe em Despesas na aba Categorias'});
-      if(pago)despPesPorMes[k]+=parseFloat(p.Valor||0);else despPesPlanPorMes[k]+=parseFloat(p.Valor||0);
-      if(subRaw){if(!subPes[subRaw])subPes[subRaw]=zeroMap();subPes[subRaw][k]+=parseFloat(p.Valor||0);}
-      if(subRaw&&pago){if(!subPesPago[subRaw])subPesPago[subRaw]=zeroMap();subPesPago[subRaw][k]+=parseFloat(p.Valor||0);}
+      var valP=parseFloat(p.Valor||0);
+      if(subRaw==='Pagamento de empréstimos'){var jP=jurosParcela(p);if(pago)amortPorMes[k]+=valP-jP;else amortPlanPorMes[k]+=valP-jP;valP=jP;subRaw='Juros de empréstimos';}
+      if(pago)despPesPorMes[k]+=valP;else despPesPlanPorMes[k]+=valP;
+      if(subRaw){if(!subPes[subRaw])subPes[subRaw]=zeroMap();subPes[subRaw][k]+=valP;}
+      if(subRaw&&pago){if(!subPesPago[subRaw])subPesPago[subRaw]=zeroMap();subPesPago[subRaw][k]+=valP;}
       (lancSub['pes|'+(subRaw||'(sem subcategoria)')]=lancSub['pes|'+(subRaw||'(sem subcategoria)')]||[]).push({p:p,d:d,pago:pago});
       return;
     }
@@ -2852,6 +2869,17 @@ function renderDREMensal(){
 
     var acPes=0,acLinhaPes='<tr><td style="font-weight:700;">Acumulado (Pessoal)</td>';
     meses.forEach(function(k){acPes+=saldoPesPorMes[k]||0;acLinhaPes+='<td style="text-align:right;font-weight:700;color:'+(acPes>=0?'var(--vf)':'var(--red)')+';">'+fmt(acPes)+'</td>';});
+    acLinhaPes+='</tr>';
+    // 04/12/2026: bloco Empréstimos e venda de bens + acumulado em caixa + dívida em aberto
+    acLinhaPes+='<tr><td colspan="'+(meses.length+1)+'" style="font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--mid);padding-top:14px;border-top:2px solid var(--border);">EMPRÉSTIMOS E VENDA DE BENS (não é renda nem despesa)</td></tr>';
+    function linhaFin(nome,mapa,sinal,mapaPlan){return '<tr><td>'+nome+'</td>'+meses.map(function(k){var v=mapa[k]||0,vp=mapaPlan?(mapaPlan[k]||0):0;return '<td style="text-align:right;color:'+(v>0?(sinal>0?'var(--vj)':'var(--red)'):'var(--light)')+';">'+(v>0?(sinal>0?'':'-')+fmt(v):'—')+(vp>0?'<div style="opacity:.45;font-size:10px;">planejado -'+fmt(vp)+'</div>':'')+'</td>';}).join('')+'</tr>';}
+    acLinhaPes+=linhaFin('+ Empréstimos recebidos',empRecPorMes,1);
+    acLinhaPes+=linhaFin('+ Venda de bens',bensPorMes,1);
+    acLinhaPes+=linhaFin('− Parcelas pagas (sem os juros)',amortPorMes,-1,amortPlanPorMes);
+    var acCx=0;acLinhaPes+='<tr style="border-top:2px solid var(--border);"><td style="font-weight:700;">Acumulado em caixa (com empréstimos e bens)</td>';
+    meses.forEach(function(k){acCx+=(saldoPesPorMes[k]||0)+(empRecPorMes[k]||0)+(bensPorMes[k]||0)-(amortPorMes[k]||0);acLinhaPes+='<td style="text-align:right;font-weight:700;color:'+(acCx>=0?'var(--vf)':'var(--red)')+';">'+fmt(acCx)+'</td>';});
+    acLinhaPes+='</tr><tr><td style="font-weight:700;">Dívida em aberto (parcelas a vencer)</td>';
+    meses.forEach(function(k){var t=0;parcelasEmp.forEach(function(p){var e=EMP[chaveEmp(p.Descricao)];if(!e||!e.prim||chaveMes(e.prim)>k)return;var dv=parsePtD(p.Vencimento);if(dv&&chaveMes(dv)>k)t+=parseFloat(p.Valor||0);});acLinhaPes+='<td style="text-align:right;font-weight:700;color:'+(t>0?'var(--red)':'var(--light)')+';">'+(t>0?'-'+fmt(t):'—')+'</td>';});
     acLinhaPes+='</tr>';
     linhas+=acLinhaPes;
   }
