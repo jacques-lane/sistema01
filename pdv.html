@@ -398,6 +398,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
   <div class="lock-title">Abrir caixa</div>
   <div class="lock-desc">Informe a loja e o valor em dinheiro no caixa para começar o dia.</div>
   <div class="cx-info" id="cx-quem"></div>
+  <div id="cx-aberto-aviso" style="display:none;background:#FFF6E0;border:1px solid #E8C26A;border-radius:12px;padding:12px;margin:0 0 14px;font-size:13px;color:#5a4300;max-width:340px;"></div>
   <div class="lock-form">
     <label class="lf-label">Loja de hoje</label>
     <div class="pay-chips" id="cx-loja-chips" style="margin-bottom:16px;">
@@ -1196,8 +1197,14 @@ function verificarPonto() {
       return;
     }
     var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; }).pop();
+    // 06/12/2026: só entra direto se ESTE aparelho já bateu ponto hoje. Antes qualquer
+    // celular configurado para a loja entrava no caixa aberto como se fosse quem abriu
+    // (05/12: o celular do Jax entrou como "Marina" em Juquiá e, ao fechar para ir ao
+    // Cambuci, fechou o caixa dela). Agora pede o ponto (quem é você) e depois pergunta
+    // se quer entrar no caixa já aberto ou abrir outra loja.
+    if (linha && localStorage.getItem('mayse_v3_pontodata') !== hoje) linha = null;
     if (linha) {
-      operador = linha.Funcionario_Abertura;
+      operador = localStorage.getItem('mayse_v3_op') || linha.Funcionario_Abertura;
       sessaoLoja = lojaCheck;
       localStorage.setItem('mayse_v3_op', operador);
       localStorage.setItem('mayse_v3_pontodata', hoje);
@@ -1403,11 +1410,19 @@ function verificarCaixa() {
     var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; }).pop();
     var mk = caixaLocalObter(); // 21/10: sem servidor, vale o caixa aberto neste aparelho hoje
     if (!linha && d._cache && mk && mk.data === hoje && mk.loja === lojaCheck) linha = {Valor_Abertura: mk.valor};
-    if (linha) {
+    if (linha && linha.Funcionario_Abertura && linha.Funcionario_Abertura !== operador) {
+      // 06/12/2026: caixa da loja já aberto por OUTRA pessoa -> pergunta em vez de entrar sozinho
+      caixaAbertoOutro = {loja: lojaCheck, quem: linha.Funcionario_Abertura, hora: linha.Hora_Abertura || '', valor: linha.Valor_Abertura || 0};
+      initCaixaLoja();
+      mostrarAvisoCaixaAberto();
+      document.getElementById('cx-quem').textContent = operador + ' · ' + hoje;
+      document.getElementById('caixa-screen').style.display = 'flex';
+    } else if (linha) {
       sessaoLoja = lojaCheck;
       localStorage.setItem('mayse_v3_caixaloja', sessaoLoja);
       mostrarApp();
     } else {
+      caixaAbertoOutro = null; mostrarAvisoCaixaAberto();
       initCaixaLoja();
       document.getElementById('cx-quem').textContent = operador + ' · ' + hoje;
       document.getElementById('caixa-screen').style.display = 'flex';
@@ -1415,7 +1430,26 @@ function verificarCaixa() {
   });
 }
 
+var caixaAbertoOutro = null; // 06/12/2026: {loja, quem, hora} do caixa já aberto por outra pessoa
+function mostrarAvisoCaixaAberto() {
+  var el = document.getElementById('cx-aberto-aviso'); if (!el) return;
+  if (!caixaAbertoOutro) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = 'O caixa de <b>' + (LOJA_NOMES[caixaAbertoOutro.loja] || caixaAbertoOutro.loja) + '</b> já está aberto por <b>' + escapeHtml(caixaAbertoOutro.quem) + '</b>' + (caixaAbertoOutro.hora ? ' (' + escapeHtml(String(caixaAbertoOutro.hora)) + ')' : '') + '.<br>' +
+    '<button class="lf-btn" style="margin-top:10px;" onclick="entrarCaixaAberto()">Entrar no caixa de ' + (LOJA_NOMES[caixaAbertoOutro.loja] || caixaAbertoOutro.loja) + '</button>' +
+    '<div style="margin-top:8px;font-size:12px;">ou escolha outra loja abaixo e abra o caixa dela (o de ' + escapeHtml(caixaAbertoOutro.quem) + ' continua aberto).</div>';
+}
+function entrarCaixaAberto() {
+  if (!caixaAbertoOutro) return;
+  sessaoLoja = caixaAbertoOutro.loja;
+  localStorage.setItem('mayse_v3_caixaloja', sessaoLoja);
+  caixaLocalSalvar({data: new Date().toLocaleDateString('pt-BR'), loja: sessaoLoja, operador: operador, valor: caixaAbertoOutro.valor});
+  document.getElementById('caixa-screen').style.display = 'none';
+  showToast('Entrou no caixa de ' + (LOJA_NOMES[sessaoLoja] || sessaoLoja));
+  mostrarApp();
+}
 function abrirCaixaGate() {
+  if (caixaAbertoOutro && (sessaoLoja || pdvLoja) === caixaAbertoOutro.loja) { entrarCaixaAberto(); return; }
   var val = parseFloat(document.getElementById('cx-val').value || 0);
   if (isNaN(val) || val < 0) { showToast('Informe um valor válido', true); return; }
   if (!sessaoLoja) sessaoLoja = pdvLoja;
@@ -1481,6 +1515,10 @@ function abrirFecharCaixa() {
     // 30/11/2026: deixa claro QUAL caixa vai ser fechado (loja, quem abriu e quando)
     document.getElementById('fc-qual').textContent = 'Caixa de ' + (LOJA_NOMES[lojaCaixa] || lojaCaixa) +
       (linha.Funcionario_Abertura ? ' · aberto por ' + linha.Funcionario_Abertura + (linha.Hora_Abertura ? ' às ' + linha.Hora_Abertura : '') : '');
+    // 06/12/2026: fechar o caixa de outra pessoa encerra o dia dela -> aviso em vermelho
+    var outro = linha.Funcionario_Abertura && linha.Funcionario_Abertura !== operador;
+    document.getElementById('fc-qual').style.color = outro ? '#c0392b' : '#666';
+    if (outro) document.getElementById('fc-qual').textContent += ' — ATENÇÃO: isso fecha o caixa de ' + linha.Funcionario_Abertura + ' e encerra o dia dela nessa loja.';
     document.getElementById('fc-abertura').textContent = 'R$ ' + fmt(linha.Valor_Abertura);
     document.getElementById('fc-vendas').textContent = 'R$ ' + fmt(totalDinheiro);
     document.getElementById('fc-gastos').textContent = '- R$ ' + fmt(totalGastos);

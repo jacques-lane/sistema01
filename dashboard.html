@@ -649,6 +649,10 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
         <div class="kpi ro"><div class="ki">🔴</div><div class="kl">Zerados</div><div class="kv ro" id="estk-z">—</div></div>
         <div class="kpi dk"><div class="ki">💵</div><div class="kl">Valor estoque</div><div class="kv" id="estk-v" style="font-size:18px;">—</div><div class="ks">custo</div></div>
       </div>
+      <div class="cc" style="margin-bottom:20px;">
+        <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">🥀 Perdas no período</div><div class="csb">Aba Perdas · respeita loja e período · <b>Custo perdido</b> = qtd × preço de custo (o que pagamos e foi para o lixo) · <b>Deixou de vender</b> = qtd × preço de venda · <b>Lucro que deixou de ganhar</b> = diferença entre os dois. A partir de 06/12/2026 o preço é gravado na hora da perda; perdas anteriores usam o preço atual do estoque (marcadas com *). "Pró-labore" e "Uso interno" aparecem separados do total de perdas.</div></div><span class="cc-tgl">▾</span></div>
+        <div class="cc-body"><div id="perdas-box"><div class="empty">Carregando…</div></div></div>
+      </div>
       <div class="g2" style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">% por fornecedor</div><div class="csb">Participação nas vendas</div></div></div>
           <div style="display:flex;align-items:center;gap:16px;">
@@ -4172,7 +4176,37 @@ function renEnc(){
 function updEnc(idx,st){if(!D.encomendas[idx])return;D.encomendas[idx].Status=st;renEnc();apiPost({tipo:'encomenda_update',linha:idx+2,status:st});showToast('Status: '+st);}
 
 /* ── ESTOQUE ── */
+/* ── 06/12/2026: PERDAS com custo e venda ── (regras no subtítulo do card "🥀 Perdas no período") */
+var PERDAS=null;
+function carregarPerdas(){PERDAS=[];return apiGetSeguro('Perdas').then(function(r){PERDAS=(r&&r.ok)?r.data:[];renPerdas();});}
+function renPerdas(){
+  var el=document.getElementById('perdas-box');if(!el)return;
+  var num=function(v){return parseFloat(String(v==null?'':v).replace(',','.'))||0;};
+  var est={};(D.estoque||[]).forEach(function(p){est[lSlug(p.Loja||'')+'|'+String(p.Nome||'')]=p;});
+  var T={q:0,c:0,v:0,est:0},porMot={},porProd={},usoInterno={q:0,c:0};
+  gDL(PERDAS||[]).forEach(function(r){
+    var q=num(r.Quantidade),pc=num(r.Preco_Custo),pv=num(r.Preco_Venda),estimado=false;
+    if(!pc&&!pv){var e=est[lSlug(r.Loja||'')+'|'+String(r.Produto||'')];if(e){pc=num(e.Preco_Custo);pv=num(e.Preco_Venda);estimado=true;}}
+    var c=r.Custo_Total!==undefined&&r.Custo_Total!==''?num(r.Custo_Total):q*pc,v=r.Venda_Total!==undefined&&r.Venda_Total!==''?num(r.Venda_Total):q*pv;
+    var mot=String(r.Motivo||'Perda');
+    if(/pr[oó]-labore|uso interno/i.test(mot)){usoInterno.q+=q;usoInterno.c+=c;return;}
+    T.q+=q;T.c+=c;T.v+=v;if(estimado)T.est++;
+    porMot[mot]=porMot[mot]||{n:0,v:0};porMot[mot].n+=q;porMot[mot].v+=c;
+    var k=String(r.Produto||'');porProd[k]=porProd[k]||{q:0,c:0,v:0,est:false};porProd[k].q+=q;porProd[k].c+=c;porProd[k].v+=v;porProd[k].est=porProd[k].est||estimado;
+  });
+  if(!T.q&&!usoInterno.q){el.innerHTML='<div class="empty">Nenhuma perda registrada no período</div>';return;}
+  var kp=function(l,v,c,sub){return '<div style="border-radius:10px;padding:10px 12px;background:'+c+';color:#fff;"><div style="font-size:11px;opacity:.9">'+l+'</div><div style="font-size:20px;font-weight:700;">'+v+'</div>'+(sub?'<div style="font-size:11px;opacity:.9">'+sub+'</div>':'')+'</div>';};
+  var top=Object.keys(porProd).map(function(k){return{k:k,o:porProd[k]};}).sort(function(a,b){return b.o.c-a.o.c;}).slice(0,10);
+  el.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;">'+
+    kp('Unidades perdidas',T.q.toLocaleString('pt-BR'),'#7a7a7a','')+kp('Custo perdido',fmt(T.c),'#C0516F','o que pagamos')+kp('Deixou de vender',fmt(T.v),'#B7791F','preço de venda')+kp('Lucro que deixou de ganhar',fmt(T.v-T.c),'#2C6E9B','venda − custo')+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">'+
+    '<div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Por motivo (custo perdido)</div>'+barrasPct(Object.keys(porMot).map(function(k){return{k:k,n:porMot[k].n,v:porMot[k].v};}).sort(function(a,b){return b.v-a.v;}),'#C0516F')+'</div>'+
+    '<div><div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">Produtos que mais custaram</div><table style="width:100%;font-size:12px;border-collapse:collapse;"><tr style="color:var(--light);text-align:left;"><th>Produto</th><th style="text-align:right">Qtd</th><th style="text-align:right">Custo</th><th style="text-align:right">Venda</th></tr>'+
+    top.map(function(x){return '<tr style="border-top:1px solid var(--border);"><td>'+esc(x.k)+(x.o.est?' *':'')+'</td><td style="text-align:right">'+x.o.q+'</td><td style="text-align:right">'+fmt(x.o.c)+'</td><td style="text-align:right">'+fmt(x.o.v)+'</td></tr>';}).join('')+'</table></div></div>'+
+    '<div style="font-size:11px;color:var(--light);margin-top:8px;">'+(T.est?T.est+' perda(s) antiga(s) sem preço gravado usam o preço atual do estoque (*). ':'')+(usoInterno.q?'Fora do total: Pró-labore/Uso interno '+usoInterno.q+' un ('+fmt(usoInterno.c)+' de custo).':'')+'</div>';
+}
 function renEst(){
+  if(PERDAS===null)carregarPerdas();else renPerdas();
   var est=gDL(D.estoque),bsc=nStr(document.getElementById('est-bsc').value||'');
   var zr=est.filter(function(p){return qtdDash(p)===0;}),lw=est.filter(function(p){var q=qtdDash(p),m=parseInt(p.Alerta_Minimo||5);return q>0&&q<=m;});
   sEl('estk-t',est.length);sEl('estk-l',lw.length);sEl('estk-z',zr.length);
