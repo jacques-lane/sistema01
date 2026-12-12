@@ -479,6 +479,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
             <li>Lançamento antigo com Categoria "Compra de Mercadorias" conta como Custos/CMV. Compras antigas da aba Compras também entram como Custos/CMV › Compra de Mercadorias.</li>
             <li><b>Receita da Empresa</b> = aba Vendas, menos as vendas da loja "pessoal" (essas são Receitas do Pessoal, detalhadas pela Categoria da venda).</li>
             <li><b>Realizado x planejado:</b> Status "Pago" = realizado. Outro status = planejado (valor esmaecido, não entra no resultado). Na visão <b>Por competência</b>, compra no cartão de crédito conta como realizada mesmo pendente — desde que a data da compra (competência) já tenha passado; data futura é sempre planejado.</li>
+            <li><b>Compra parcelada no cartão (10/12/2026):</b> cada parcela vira uma linha em Pagamentos com "(parc. 1 de 3)" no fim da descrição, valor igual (centavos na última), a 1ª na fatura da compra e as outras nas faturas seguintes. <i>Por caixa</i>: cada parcela no mês do seu vencimento. <i>Por competência</i>: todas as parcelas no mês da compra (coluna Data).</li>
             <li><b>Mês de cada despesa:</b> <i>Por caixa</i> = Vencimento. <i>Por competência</i> = data da compra, só para cartão (Forma CartaoC6/CartaoItau/CartaoMagalu ou itens "Fatura C6/Itau/Maga - …"): coluna Data se até 75 dias antes do vencimento → senão o "dd/mm" no fim da descrição (exceto quando é número de parcela: a mesma descrição aparece em 2+ meses com o mesmo total, ex. "Cama 05/07", "Cama 06/07") → senão 1 mês antes do vencimento. Os demais lançamentos usam o Vencimento.</li>
             <li><b>Rateio entre lojas:</b> custos compartilhados da Empresa com Subcategoria <b>Contabilidade</b>, <b>Sistemas</b> ou <b>Marketing</b> são divididos entre as lojas pelo % do faturamento de cada uma no mês (ex.: Juquiá vendeu 90% → fica com 90% da contabilidade), não importa em qual loja foram lançados. Com todas as lojas no filtro o total não muda. Mês sem venda: fica na loja lançada. Na lista de lançamentos aparece "rateado x%".</li>
             <li><b>Meta e orçamento:</b> o seletor ao lado de "Salvar" escolhe <i>Meta de venda</i> (aparece em Receita Bruta) ou uma categoria de despesa (orçamento = limite de gasto do mês). Na categoria aparece "orçado R$ X · Y% usado" = realizado ÷ orçado (verde até 79%, amarelo 80–100%, vermelho acima). Vale para a loja escolhida no filtro; com várias lojas, soma os orçamentos delas. <b>Pessoal:</b> escolha "Pessoal › Subcategoria" no seletor; o orçamento aparece no quadro "DRE — Pessoal" (abra Despesas ▸), com as mesmas cores, e não depende do filtro de loja. Só o que está Pago conta como usado.</li>
@@ -772,6 +773,10 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
     <div id="sec-marketing" class="section">
       <div class="kgrid" id="mk-kpis"></div>
       <div class="cc" style="margin-bottom:20px;">
+        <div class="ch"><div><div class="ct">📲 Campanhas de WhatsApp</div><div class="csb"><b>Regras:</b> público = clientes da loja escolhida (cadastro ou compra) com telefone válido; ficam de fora quem já pediu SAIR em qualquer campanha, quem recebeu outra campanha nos últimos N dias (você escolhe) e "Cliente não identificado". Só dispara campanha com status <b>Aprovada</b> (texto aprovado pela Mayse). Sem nome do cliente na mensagem. Cada clique abre a conversa no WhatsApp com o texto pronto — quem envia é você, um por vez — e marca o contato como Enviado (Pulado e SAIR também ficam gravados). <b>Resultado</b> = quem recebeu e comprou (mesmo telefone, qualquer loja) em até 14 dias depois do envio. Dados nas abas Campanhas e CampanhaEnvios.</div></div></div>
+        <div id="camp-box"><div class="empty">Carregando…</div></div>
+      </div>
+      <div class="cc" style="margin-bottom:20px;">
         <div class="ch"><div><div class="ct">✅ Efetividade da automação</div><div class="csb">Cada rede x cada dia (últimos 14) · regra na legenda abaixo · fonte: aba MarketingDiario (gravada pela rotina das 9h38) + calendário do mês</div></div></div>
         <div id="mk-matriz" style="overflow-x:auto;"></div>
       </div>
@@ -950,6 +955,8 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 <div id="cp-lucro" style="font-size:12px;margin:-4px 0 10px;"></div>
 <div class="fg2"><div class="fg"><label class="fl">Forma de pagamento</label><select class="fsl" id="cp-pag" onchange="onCpPagChange()"><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Debito">Débito</option><option value="CartaoC6">Cartão C6 (fecha 03, vence 10)</option><option value="CartaoItau">Cartão Itaú (fecha 02, vence 09)</option><option value="CartaoMagalu">Cartão Magalu (fecha 19, vence 26)</option><option value="Boleto">Boleto</option></select></div><div class="fg"><label class="fl">Observação</label><input class="fi" id="cp-obs" type="text" placeholder="Opcional"></div></div>
 <div id="cp-venc-wrap" style="display:none;"><div class="fg"><label class="fl">Vencimento *</label><input class="fi" id="cp-venc" type="date"></div></div>
+<div id="cp-cartao-wrap" style="display:none;"><div class="fg"><label class="fl">Parcelas no cartão</label><input class="fi" id="cp-cart-parc" type="number" min="1" value="1"><div style="font-size:11px;color:var(--light);margin-top:3px;">1 = à vista na próxima fatura. 2 ou mais: valor igual em cada parcela (centavos na última); a 1ª na fatura da compra e as outras nas faturas seguintes.</div></div></div>
+<div style="font-size:11px;color:var(--light);margin:-4px 0 10px;">Produto novo: a categoria é escolhida pelo nome (ex.: Buquê → Buques, Vaso → Vasos). Dá para trocar depois no Estoque.</div>
 <div id="cp-boleto-toggle-wrap" style="display:none;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--cream);border-radius:8px;"><div><div style="font-size:13px;">Parcelar em vários boletos?</div><div style="font-size:11px;color:var(--light);">Cada parcela pode ter valor e vencimento diferente</div></div><button class="tog" id="tog-cp-boleto" onclick="onToggleCpBoleto()" aria-label="toggle boleto parcelado compra"></button></div></div>
 <div id="cp-boletos-box" style="display:none;margin-bottom:12px;"><div id="cp-boletos-lista"></div><button type="button" class="btn-cn" style="font-size:12px;padding:6px 12px;" onclick="addBoleto('cp')">+ Adicionar parcela</button><div id="cp-boletos-total" style="font-size:12px;margin-top:6px;color:var(--light);"></div></div>
 <div class="fmsg" id="fm-compra"></div><div class="mft"><button class="btn-cn" onclick="fM('compra')">Cancelar</button><button class="btn-sb" id="btn-fcp" onclick="subCompra()"><div class="msp" id="sp-cp"></div>Registrar compra</button></div></div></div>
@@ -1385,7 +1392,128 @@ function imprimirCalMkt(){
   setTimeout(function(){window.print();},50);
 }
 var MK_CORES=['rgba(201,122,26,.16)','rgba(59,91,201,.14)','rgba(156,86,184,.14)','rgba(131,171,51,.18)'];
+/* ── 11/12/2026 (backlog 124): CAMPANHAS DE WHATSAPP — planejar e disparar sem Claude ──
+   Abas da planilha: Campanhas (uma linha por campanha) e CampanhaEnvios (uma linha por clique:
+   Enviado / Pulado / SAIR). Regras na tela (card "📲 Campanhas de WhatsApp" › ℹ️ Regras). */
+var CAMP=null,CENV=null,campAberta=null,campEdit=null;
+var CAMP_PUBLICOS={todos:'Todos os clientes da loja',sumidos30:'Sem comprar há 30+ dias',sumidos90:'Sem comprar há 90+ dias',recentes30:'Compraram nos últimos 30 dias',umaVez:'Compraram só 1 vez'};
+function carregarCampanhas(){
+  return Promise.all([apiGetSeguro('Campanhas'),apiGetSeguro('CampanhaEnvios')]).then(function(r){
+    CAMP=r[0].ok?r[0].data:[];CENV=r[1].ok?r[1].data:[];
+    if(!r[0].ok||!r[1].ok)window._campErro=(r[0].erro||r[1].erro||'');
+    renCampanhas();
+  });
+}
+function campTel(t){var d=String(t||'').replace(/\D/g,'').replace(/^0+/,'');if(d.indexOf('55')===0&&d.length>=12)d=d.slice(2);return (d.length===10||d.length===11)?d:'';}
+function campSairSet(){var s={};(CENV||[]).forEach(function(e){if(String(e.Tipo)==='SAIR')s[telKey(e.Telefone)]=1;});return s;}
+/* público: clientes da loja (cadastro ou compra) com telefone válido, tirando quem pediu SAIR
+   e quem recebeu outra campanha nos últimos N dias */
+function campPublico(c){
+  var loja=lSlug(c.Loja||''),pub=c.Publico||'todos',janela=parseInt(c.Janela_Dias||14,10),hoje=new Date();hoje.setHours(0,0,0,0);
+  var info={};
+  (D.clientes||[]).forEach(function(cl){if(lSlug(cl.Loja||'')!==loja)return;var t=campTel(cl.Telefone);if(!t)return;var k=telKey(t);info[k]=info[k]||{tel:t,nome:cl.Nome||'',n:0,ult:null};});
+  vendasValidas(D.vendas||[]).forEach(function(v){if(lSlug(v.Loja||'')!==loja)return;var t=campTel(v.Telefone);if(!t)return;var k=telKey(t),d=parsePtD(v.Data);info[k]=info[k]||{tel:t,nome:v.Cliente||'',n:0,ult:null};info[k].n++;if(d&&(!info[k].ult||d>info[k].ult))info[k].ult=d;if(!info[k].nome)info[k].nome=v.Cliente||'';});
+  var sair=campSairSet(),recente={};
+  (CENV||[]).forEach(function(e){if(String(e.Tipo)!=='Enviado'||String(e.CampanhaID)===String(c.ID))return;var d=parsePtD(e.Data);if(d&&(hoje-d)/864e5<janela)recente[telKey(e.Telefone)]=1;});
+  return Object.keys(info).map(function(k){var o=info[k];o.k=k;o.dias=o.ult?Math.round((hoje-o.ult)/864e5):null;return o;}).filter(function(o){
+    if(sair[o.k]||recente[o.k])return false;
+    if(/n[aã]o identificad/i.test(o.nome))return false;
+    if(pub==='sumidos30')return o.dias!==null&&o.dias>=30;
+    if(pub==='sumidos90')return o.dias!==null&&o.dias>=90;
+    if(pub==='recentes30')return o.dias!==null&&o.dias<30;
+    if(pub==='umaVez')return o.n===1;
+    return true;
+  }).sort(function(a,b){return (b.ult||0)-(a.ult||0);});
+}
+function campEnvios(id){return (CENV||[]).filter(function(e){return String(e.CampanhaID)===String(id);});}
+function campResultado(c){
+  var env=campEnvios(c.ID).filter(function(e){return e.Tipo==='Enviado';}),primeiro={};
+  env.forEach(function(e){var k=telKey(e.Telefone),d=parsePtD(e.Data);if(d&&(!primeiro[k]||d<primeiro[k]))primeiro[k]=d;});
+  var comp={},fat=0;
+  vendasValidas(D.vendas||[]).forEach(function(v){var k=telKey(v.Telefone);if(!k||!primeiro[k])return;var d=parsePtD(v.Data);if(!d)return;var dias=(d-primeiro[k])/864e5;if(dias>0&&dias<=14){comp[k]=1;fat+=parseFloat(v.Total||0)||0;}});
+  return {env:Object.keys(primeiro).length,comp:Object.keys(comp).length,fat:fat,sair:campEnvios(c.ID).filter(function(e){return e.Tipo==='SAIR';}).length};
+}
+function renCampanhas(){
+  var el=document.getElementById('camp-box');if(!el)return;
+  if(CAMP===null){el.innerHTML='<div class="empty">Carregando campanhas…</div>';carregarCampanhas();return;}
+  if(window._campErro&&!CAMP.length){el.innerHTML='<div class="empty">Não consegui ler as abas Campanhas/CampanhaEnvios ('+esc(window._campErro)+'). Elas são criadas na 1ª campanha salva.</div>';}
+  if(campAberta){renDisparo();return;}
+  var h='<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn-l" onclick="campNova()">+ Nova campanha</button></div>';
+  if(campEdit)h+=campFormHtml();
+  var lista=(CAMP||[]).slice().reverse();
+  if(!lista.length&&!campEdit)h+='<div class="empty">Nenhuma campanha ainda. Clique em "+ Nova campanha".</div>';
+  h+=lista.map(function(c){
+    var r=campResultado(c),pub=campPublico(c).length,feitos=campEnvios(c.ID).length;
+    var cor=c.Status==='Aprovada'?'#3B6D11':(c.Status==='Concluída'?'#7a7a7a':'#B7791F');
+    return '<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><b>'+esc(c.Nome)+'</b> · '+esc(LOJAS_NOME_CAMP(c.Loja))+' · '+esc(CAMP_PUBLICOS[c.Publico]||c.Publico)+'</div><span style="background:'+cor+';color:#fff;border-radius:20px;padding:2px 10px;font-size:11px;">'+esc(c.Status||'Rascunho')+'</span></div>'+
+      '<div style="font-size:12px;color:var(--mid);margin:6px 0;white-space:pre-wrap;max-height:60px;overflow:hidden;">'+esc(c.Mensagem)+'</div>'+
+      '<div style="font-size:12px;">Enviadas <b>'+r.env+'</b> · faltam <b>'+pub+'</b> · compraram em 14 dias <b>'+r.comp+'</b>'+(r.env?' ('+Math.round(r.comp/r.env*100)+'%)':'')+' · '+fmt(r.fat)+(r.sair?' · pediram SAIR '+r.sair:'')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">'+
+      (c.Status==='Aprovada'?'<button class="btn-l" onclick="campAbrir(\''+esc(c.ID)+'\')">📲 Disparar</button>':'<span style="font-size:11px;color:var(--light);align-self:center;">Só dispara depois de marcada como "Aprovada" (Mayse aprova o texto)</span>')+
+      '<button class="btn-cn" style="padding:6px 12px;font-size:12px;" onclick="campEditar(\''+esc(c.ID)+'\')">Editar</button>'+(feitos?'':'')+'</div></div>';
+  }).join('');
+  el.innerHTML=h;
+}
+function LOJAS_NOME_CAMP(l){return {juquia:'Juquiá',cambuci:'Cambuci'}[lSlug(l||'')]||l||'—';}
+function campNova(){campEdit={ID:'C'+Date.now(),Nome:'',Loja:'juquia',Publico:'todos',Mensagem:'Oi! Aqui é da Mayse Flores & Garden 🌷\n\n\n\n(Se não quiser mais receber nossas novidades, responda SAIR.)',Status:'Rascunho',Janela_Dias:14,_nova:true};renCampanhas();}
+function campEditar(id){var c=(CAMP||[]).filter(function(x){return String(x.ID)===String(id);})[0];if(c){campEdit=Object.assign({},c);renCampanhas();}}
+function campFormHtml(){
+  var c=campEdit,opt=function(o,v){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+o[k]+'</option>';}).join('');};
+  return '<div style="border:2px solid var(--vj);border-radius:10px;padding:12px;margin-bottom:12px;">'+
+    '<div class="fg"><label class="fl">Nome da campanha</label><input class="fi" id="cp-nome" value="'+esc(c.Nome||'')+'" placeholder="Ex.: Natal Juquiá 1ª semana"></div>'+
+    '<div class="fg3"><div class="fg"><label class="fl">Loja (WhatsApp de onde sai)</label><select class="fsl" id="cp-loja" onchange="campPrev()">'+opt({juquia:'Juquiá',cambuci:'Cambuci'},lSlug(c.Loja||'juquia'))+'</select></div>'+
+    '<div class="fg"><label class="fl">Público</label><select class="fsl" id="cp-pub" onchange="campPrev()">'+opt(CAMP_PUBLICOS,c.Publico||'todos')+'</select></div>'+
+    '<div class="fg"><label class="fl">Não repetir quem recebeu outra campanha nos últimos (dias)</label><input class="fi" id="cp-jan" type="number" value="'+esc(String(c.Janela_Dias||14))+'" oninput="campPrev()"></div></div>'+
+    '<div class="fg"><label class="fl">Mensagem (sem nome do cliente)</label><textarea class="fta" id="cp-msg" rows="7" oninput="campPrev()">'+esc(c.Mensagem||'')+'</textarea></div>'+
+    '<div id="cp-prev" style="font-size:12px;color:var(--mid);margin:6px 0;"></div>'+
+    '<div class="fg"><label class="fl">Status</label><select class="fsl" id="cp-st">'+opt({Rascunho:'Rascunho',Aprovada:'Aprovada (Mayse aprovou o texto)','Concluída':'Concluída'},c.Status||'Rascunho')+'</select></div>'+
+    '<div class="mft"><button class="btn-cn" onclick="campEdit=null;renCampanhas()">Cancelar</button><button class="btn-sb" onclick="campSalvar()">Salvar campanha</button></div></div>';
+}
+function campPrev(){
+  var el=document.getElementById('cp-prev');if(!el)return;
+  var c={ID:campEdit.ID,Loja:document.getElementById('cp-loja').value,Publico:document.getElementById('cp-pub').value,Janela_Dias:document.getElementById('cp-jan').value};
+  var n=campPublico(c).length,m=document.getElementById('cp-msg').value,av=[];
+  if(/\{nome\}|\[nome\]/i.test(m))av.push('⚠ a regra é não usar o nome do cliente');
+  if(!/SAIR/i.test(m))av.push('⚠ inclua a opção de responder SAIR');
+  el.innerHTML='Vai para <b>'+n+'</b> contato(s) hoje.'+(av.length?' <span style="color:#c0392b">'+av.join(' · ')+'</span>':'');
+}
+async function campSalvar(){
+  var c=campEdit;c.Nome=document.getElementById('cp-nome').value.trim();c.Loja=document.getElementById('cp-loja').value;c.Publico=document.getElementById('cp-pub').value;c.Janela_Dias=parseInt(document.getElementById('cp-jan').value||14,10);c.Mensagem=document.getElementById('cp-msg').value;c.Status=document.getElementById('cp-st').value;
+  if(!c.Nome||!c.Mensagem.trim()){showToast('Preencha nome e mensagem','warn');return;}
+  var ok=await apiPost({tipo:'salvar_campanha',id:c.ID,nome:c.Nome,loja:c.Loja,publico:c.Publico,janelaDias:c.Janela_Dias,mensagem:c.Mensagem,status:c.Status,operador:'Jax'});
+  if(ok!==true){showToast('Não gravou — tente de novo','error');return;}
+  var i=(CAMP||[]).findIndex(function(x){return String(x.ID)===String(c.ID);});var lin={ID:c.ID,Nome:c.Nome,Loja:c.Loja,Publico:c.Publico,Janela_Dias:c.Janela_Dias,Mensagem:c.Mensagem,Status:c.Status};
+  if(i>=0)CAMP[i]=Object.assign(CAMP[i],lin);else CAMP.push(lin);
+  campEdit=null;showToast('Campanha salva');renCampanhas();
+}
+/* ── disparo: um contato por vez ── */
+function campAbrir(id){campAberta=(CAMP||[]).filter(function(x){return String(x.ID)===String(id);})[0]||null;renCampanhas();}
+function campFila(){var c=campAberta,feitos={};campEnvios(c.ID).forEach(function(e){feitos[telKey(e.Telefone)]=1;});return campPublico(c).filter(function(o){return !feitos[o.k];});}
+function renDisparo(){
+  var el=document.getElementById('camp-box'),c=campAberta,fila=campFila(),feitos=campEnvios(c.ID).length,tot=fila.length+feitos,p=fila[0];
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div><b>'+esc(c.Nome)+'</b> · '+esc(LOJAS_NOME_CAMP(c.Loja))+'</div><button class="btn-cn" style="padding:6px 12px;font-size:12px;" onclick="campAberta=null;renCampanhas()">← Voltar</button></div>'+
+    '<div style="background:var(--border);border-radius:6px;height:8px;margin-bottom:6px;"><div style="background:var(--vj);height:8px;border-radius:6px;width:'+(tot?Math.round(feitos/tot*100):0)+'%"></div></div>'+
+    '<div style="font-size:12px;color:var(--mid);margin-bottom:12px;">'+feitos+' de '+tot+' feitos · faltam '+fila.length+'</div>'+
+    '<div style="font-size:12px;background:#FFF6E0;border:1px solid #E8C26A;border-radius:8px;padding:8px;margin-bottom:12px;">Confira que o WhatsApp Web aberto é o da loja <b>'+esc(LOJAS_NOME_CAMP(c.Loja))+'</b>. Abrir a conversa marca como lidas as mensagens que o cliente mandou: se ele tiver mensagem nova para a loja responder, clique em <b>Pular</b>.</div>';
+  if(!p){h+='<div class="empty">✅ Todos os contatos desta campanha foram feitos.</div>';}
+  else h+='<div style="border:2px solid var(--vj);border-radius:10px;padding:14px;">'+
+    '<div style="font-size:16px;font-weight:700;">'+esc(p.nome||'(sem nome)')+'</div><div style="font-size:13px;color:var(--mid);">('+p.tel.slice(0,2)+') '+p.tel.slice(2)+' · '+(p.ult?'última compra há '+p.dias+' dia(s)':'sem compra registrada')+' · '+p.n+' compra(s)</div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;"><button class="btn-sb" style="flex:2;" onclick="campEnviar()">📲 Abrir no WhatsApp e marcar enviado</button><button class="btn-cn" onclick="campMarcar(\'Pulado\')">Pular</button><button class="btn-dn" style="flex:0 0 auto;" onclick="campMarcar(\'SAIR\')">Pediu SAIR</button></div></div>';
+  h+='<div style="font-size:11px;color:var(--light);margin-top:10px;">Próximos: '+fila.slice(1,6).map(function(o){return esc(o.nome||o.tel);}).join(' · ')+(fila.length>6?' …':'')+'</div>';
+  el.innerHTML=h;
+}
+function campUrl(tel,msg){var n='55'+tel,t=encodeURIComponent(msg);return /Android|iPhone|iPad/i.test(navigator.userAgent)?'https://wa.me/'+n+'?text='+t:'https://web.whatsapp.com/send?phone='+n+'&text='+t;}
+function campEnviar(){var p=campFila()[0];if(!p)return;window.open(campUrl(p.tel,campAberta.Mensagem),'mayse_wa');campMarcar('Enviado');}
+function campMarcar(tipo){
+  var p=campFila()[0];if(!p)return;var hoje=new Date();
+  var lin={CampanhaID:campAberta.ID,Telefone:p.tel,Nome:p.nome,Loja:campAberta.Loja,Tipo:tipo,Data:String(hoje.getDate()).padStart(2,'0')+'/'+String(hoje.getMonth()+1).padStart(2,'0')+'/'+hoje.getFullYear()};
+  CENV.push(lin);
+  apiPost({tipo:'registrar_envio_campanha',campanhaId:lin.CampanhaID,telefone:lin.Telefone,nome:lin.Nome,loja:lin.Loja,tipoEnvio:tipo,operador:'Jax'});
+  renDisparo();
+}
 function renMarketing(){
+  try{renCampanhas();}catch(e){console.error("[campanhas]",e);}
   if(MKT===null){carregarMarketing().then(renMarketing);return;}
   var m=MKT||{},camp=m.campanhas||[],met=(m.metricas||[]).slice(),cal=(m.calendario||[]).map(function(c){return Object.assign({},c);}),pl=m.plano||{};
   var hoje=new Date();hoje.setHours(0,0,0,0);
@@ -2566,6 +2694,8 @@ function dataCompetencia(p){
   if(!ehLancCartao(p)||!v)return v||parsePtD(p.Data);
   var LIM=75*86400000;
   var d=parsePtD(p.Data);
+  // 10/12/2026 (backlog 122): compra parcelada no cartão "(parc. 2 de 3)" -> todas as parcelas no mês da compra
+  if(d&&/\(parc\. \d+ de \d+\)\s*$/.test(String(p.Descricao||'')))return d;
   if(d&&d.getTime()<=v.getTime()&&v.getTime()-d.getTime()<=LIM)return d;
   var m=/(\d{2})\/(\d{2})\s*$/.exec(String(p.Descricao||'').trim());
   if(m&&ehSufixoParcela(p.Descricao))m=null; // 21/10/2026: "Cama 05/07" = parcela 5 de 7, não data
@@ -3774,6 +3904,7 @@ function abMCompra(nome,loja,fornecedor){
   document.getElementById('cp-venc-wrap').style.display='none';
   document.getElementById('cp-boleto-toggle-wrap').style.display='none';
   document.getElementById('cp-boletos-box').style.display='none';
+  document.getElementById('cp-cartao-wrap').style.display='none';document.getElementById('cp-cart-parc').value='1';
   if(nome)onCpProdChange();
   document.getElementById('m-compra').classList.add('open');
 }
@@ -3781,6 +3912,7 @@ function abMCompra(nome,loja,fornecedor){
 // controle ja usado no modal de Saida -- so que aqui pro fluxo de Compra.
 function onCpPagChange(){
   var isBoleto=document.getElementById('cp-pag').value==='Boleto';
+  document.getElementById('cp-cartao-wrap').style.display=/^Cartao/.test(document.getElementById('cp-pag').value)?'block':'none'; // 10/12 (backlog 122)
   document.getElementById('cp-boleto-toggle-wrap').style.display=isBoleto?'block':'none';
   var parcelado=document.getElementById('tog-cp-boleto').classList.contains('on');
   document.getElementById('cp-venc-wrap').style.display=(isBoleto&&!parcelado)?'block':'none';
@@ -3863,6 +3995,7 @@ async function subCompra(){
     quantidade:qtd,valorPago:vp,fracionado:frac,valorVenda:venda,
     formaPagamento:forma,observacao:document.getElementById('cp-obs').value,operador:'Jax'};
   if(cpListaItemRefDash)pl.listaItem=cpListaItemRefDash;
+  if(/^Cartao/.test(forma)){var nPc=Math.max(1,parseInt(document.getElementById('cp-cart-parc').value)||1);if(nPc>1)pl.parcelas=nPc;} // 10/12 (backlog 122)
   // Boleto: parcelado usa a lista de parcelas (cpBoletos); a vista usa 1 vencimento so.
   var parcelado=forma==='Boleto'&&document.getElementById('tog-cp-boleto').classList.contains('on');
   if(parcelado){

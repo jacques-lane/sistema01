@@ -913,6 +913,11 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
       </div>
       <div id="cp-bol-resumo" style="font-size:12px;color:#5F5E5A;"></div>
     </div>
+    <!-- 10/12/2026 (backlog 122): compra no cartão parcelada -->
+    <div id="cp-cartao-box" style="display:none;background:var(--bg-soft,#f6f6f2);border-radius:var(--radius-sm);padding:10px;margin-bottom:12px;">
+      <div class="form-group" style="margin-bottom:4px"><label class="form-label">Parcelas no cartão</label><input class="form-input" id="cp-cart-parc" type="number" inputmode="numeric" min="1" value="1" oninput="calcBoletosCompra()"></div>
+      <div id="cp-cart-resumo" style="font-size:12px;color:#5F5E5A;"></div>
+    </div>
     <div class="form-row" style="margin-bottom:12px;">
       <div class="form-group" style="margin-bottom:0"><label class="form-label">Categoria</label><select class="form-input" id="cp-categoria"></select></div>
       <div class="form-group" style="margin-bottom:0"><label class="form-label">Validade (opcional)</label><input class="form-input" id="cp-validade" type="date"></div>
@@ -2722,6 +2727,9 @@ async function darEntradaLote(gi) {
 
   if (!itens.length) { showToast('Informe a quantidade de ao menos um item', false, 'warn'); return; }
   if (faltaValor) { var sv=(window._semValor||[]).join(', '); window._semValor=[]; showToast('Digite o valor pago agora de: '+sv, false, 'warn'); return; }
+  // 10/12/2026 (backlog 123): produto novo precisa de categoria
+  var semCat = []; g.itens.forEach(function(i, ji){ var qe = document.getElementById(PREF_LOTE+'-g'+gi+'-it'+ji+'-qtd'), ce = document.getElementById(PREF_LOTE+'-g'+gi+'-it'+ji+'-cat'); if (qe && (parseFloat(qe.value)||0) > 0 && ce && !ce.value) semCat.push(i.Item); });
+  if (semCat.length) { showToast('Produto novo: escolha a categoria de '+semCat.join(', '), false, 'warn'); return; }
 
   var payload = {
     tipo: 'compra_lote', loja: (sessaoLoja||pdvLoja), fornecedor: fornecedor,
@@ -2737,6 +2745,7 @@ async function darEntradaLote(gi) {
     var bl = boletosLote(PREF_LOTE, gi, Math.round(totLote*100)/100);
     if (bl.length > 1) payload.boletos = bl; // parcelado (precisa do pacote de backend 21/10)
   }
+  if (/^Cartao/.test(formaPagamento)) { var nCl = Math.max(1, parseInt((document.getElementById(PREF_LOTE+'-g'+gi+'-parc')||{}).value)||1); if (nCl > 1) payload.parcelas = nCl; } // 10/12 (backlog 122)
   if (_salvandoCompra) return;
   _salvandoCompra = true;
   showToast('Salvando entrada… aguarde');
@@ -2821,10 +2830,16 @@ function atualizarTotalLote(P, gi) {
   });
   var pag = document.getElementById(P+'-g'+gi+'-pag'), bol = document.getElementById(P+'-g'+gi+'-bol');
   var ehBol = pag && pag.value === 'Boleto';
-  if (bol) bol.style.display = ehBol ? 'block' : 'none';
+  var ehCart = pag && /^Cartao/.test(pag.value); // 10/12/2026 (backlog 122): cartão também pode parcelar
+  if (bol) {
+    bol.style.display = (ehBol || ehCart) ? 'block' : 'none';
+    var vEl = document.getElementById(P+'-g'+gi+'-venc'); if (vEl) vEl.style.display = ehCart ? 'none' : '';
+    var lb = bol.querySelector('label'); if (lb) lb.textContent = ehCart ? 'Parcelas no cartão (1 = à vista)' : 'Boleto da compra toda: 1º vencimento e parcelas';
+  }
   var txt = 'Total da compra: <strong>R$ '+fmt(tot)+'</strong>';
   var parcs = ehBol ? boletosLote(P, gi, tot) : null;
   if (parcs && parcs.length > 1) txt += '<br>' + parcs.map(function(x,i){ return (i+1)+'ª '+x.vencimento+' — R$ '+fmt(x.valor); }).join(' · ');
+  if (ehCart) txt += '<br>' + resumoParcCartaoTxt(Math.max(1, parseInt((document.getElementById(P+'-g'+gi+'-parc')||{}).value)||1), tot, pag.value);
   var el = document.getElementById(P+'-g'+gi+'-total'); if (el) el.innerHTML = txt;
 }
 /* Boleto do lote: parcelas mensais iguais a partir do 1º vencimento (centavos na última).
@@ -3009,6 +3024,9 @@ async function darEntradaLoteFechada(gi) {
 
   if (!itens.length) { showToast('Informe a quantidade de ao menos um item', false, 'warn'); return; }
   if (faltaValor) { var sv=(window._semValor||[]).join(', '); window._semValor=[]; showToast('Digite o valor pago agora de: '+sv, false, 'warn'); return; }
+  // 10/12/2026 (backlog 123): produto novo precisa de categoria
+  var semCat = []; g.itens.forEach(function(i, ji){ var qe = document.getElementById(PREF_LOTE+'-g'+gi+'-it'+ji+'-qtd'), ce = document.getElementById(PREF_LOTE+'-g'+gi+'-it'+ji+'-cat'); if (qe && (parseFloat(qe.value)||0) > 0 && ce && !ce.value) semCat.push(i.Item); });
+  if (semCat.length) { showToast('Produto novo: escolha a categoria de '+semCat.join(', '), false, 'warn'); return; }
 
   var payload = {
     tipo: 'compra_lote', loja: (sessaoLoja||pdvLoja), fornecedor: fornecedor,
@@ -3024,6 +3042,7 @@ async function darEntradaLoteFechada(gi) {
     var bl = boletosLote(PREF_LOTE, gi, Math.round(totLote*100)/100);
     if (bl.length > 1) payload.boletos = bl; // parcelado (precisa do pacote de backend 21/10)
   }
+  if (/^Cartao/.test(formaPagamento)) { var nCl = Math.max(1, parseInt((document.getElementById(PREF_LOTE+'-g'+gi+'-parc')||{}).value)||1); if (nCl > 1) payload.parcelas = nCl; } // 10/12 (backlog 122)
   if (_salvandoCompra) return;
   _salvandoCompra = true;
   showToast('Salvando entrada… aguarde');
@@ -3244,6 +3263,7 @@ function abrirModalProduto() {
 async function salvarProduto() {
   var nome = document.getElementById('prod-nome').value.trim();
   if(!nome){showToast('Informe o nome do produto',false,'warn');return;}
+  if(!document.getElementById('prod-cat').value.trim()){showToast('Informe a categoria do produto',false,'warn');return;} // 10/12 (backlog 123)
   setLoading('btn-prod-text','btn-prod-text','spinner-prod',true,'Salvando…');
   var payload = {
     tipo:'upsert_produto', loja:(sessaoLoja||pdvLoja),
@@ -3287,7 +3307,7 @@ function abrirModalCompra(nomeSugerido) {
   document.getElementById('cp-produto-list').innerHTML = (estoque||[]).filter(function(p){ return !ehProdutoMontado(p); }).map(function(p){return '<option value="'+escapeHtml(p.Nome||'')+'">';}).join('');
   document.getElementById('cp-custo-out').textContent='R$ 0,00';
   document.getElementById('cp-pagamento').value='Dinheiro';
-  document.getElementById('cp-bol-venc').value=''; document.getElementById('cp-bol-parc').value='1';
+  document.getElementById('cp-bol-venc').value=''; document.getElementById('cp-bol-parc').value='1'; var _cpp=document.getElementById('cp-cart-parc'); if(_cpp)_cpp.value='1';
   document.getElementById('cp-validade').value=''; document.getElementById('cp-categoria').innerHTML=optsCategoria('');
   calcBoletosCompra(); mostrarMargemCompra();
   if(nomeSugerido) document.getElementById('cp-produto').value = nomeSugerido;
@@ -3378,7 +3398,26 @@ function boletosCompra() {
   }
   return out;
 }
+/* 10/12/2026 (backlog 122): parcelas no cartão. Regra (aparece na tela): valor igual em cada
+   parcela (centavos na última); a 1ª cai na fatura da compra e as outras nas faturas seguintes.
+   As datas são calculadas pelo sistema com o fechamento/vencimento de cada cartão. */
+var FATURA_CARTAO = {CartaoC6:'fecha dia 03, vence dia 10', CartaoItau:'fecha dia 02, vence dia 09', CartaoMagalu:'fecha dia 19, vence dia 26'};
+function resumoParcCartaoTxt(n, total, forma) {
+  var fat = FATURA_CARTAO[forma] ? ' (fatura '+FATURA_CARTAO[forma]+')' : '';
+  if (n <= 1) return 'À vista no cartão: entra inteira na próxima fatura'+fat+'.';
+  if (!total) return n+'× no cartão'+fat+' — informe os valores para ver as parcelas.';
+  var parc = Math.floor(total/n*100)/100, ult = Math.round((total-parc*(n-1))*100)/100;
+  return n+'× de R$ '+fmt(parc)+(ult!==parc?' (última R$ '+fmt(ult)+')':'')+' — a 1ª na fatura da compra e as outras nas '+(n-1)+' faturas seguintes'+fat+'.';
+}
 function calcBoletosCompra() {
+  var pagC = document.getElementById('cp-pagamento').value, cbox = document.getElementById('cp-cartao-box');
+  if (cbox) {
+    var ehCart = /^Cartao/.test(pagC); cbox.style.display = ehCart ? 'block' : 'none';
+    if (ehCart) {
+      var totC = (parseFloat(document.getElementById('cp-quantidade').value)||0) * (parseFloat(document.getElementById('cp-valorpago').value)||0);
+      document.getElementById('cp-cart-resumo').textContent = resumoParcCartaoTxt(Math.max(1, parseInt(document.getElementById('cp-cart-parc').value)||1), totC, pagC);
+    }
+  }
   var box = document.getElementById('cp-boleto-box'); if (!box) return;
   var ehBoleto = document.getElementById('cp-pagamento').value === 'Boleto';
   box.style.display = ehBoleto ? 'block' : 'none';
@@ -3397,6 +3436,8 @@ async function salvarCompra() {
   if(!qtd||!vp||!frac){showToast('Preencha quantidade, valor pago e fracionado',false,'warn');return;}
   var bols = boletosCompra();
   if (bols && !bols.length) { showToast('Boleto: informe o 1º vencimento',false,'warn'); return; }
+  // 10/12/2026 (backlog 123): produto novo precisa de categoria
+  if (!produtoEstoque(produto) && !((document.getElementById('cp-categoria')||{}).value)) { showToast('Produto novo: escolha a categoria',false,'warn'); return; }
   _salvandoCompra = true;
   setLoading('btn-cp-text','btn-cp-text','spinner-cp',true,'Salvando…');
   showToast('Salvando compra… aguarde');
@@ -3416,6 +3457,7 @@ async function salvarCompra() {
   };
   if (cpListaItemRef) payload.listaItem = cpListaItemRef;
   if (bols) payload.boletos = bols;
+  if (/^Cartao/.test(payload.formaPagamento)) { var nPc = Math.max(1, parseInt((document.getElementById('cp-cart-parc')||{}).value)||1); if (nPc > 1) payload.parcelas = nPc; } // 10/12 (backlog 122)
   payload.categoria = (document.getElementById('cp-categoria')||{}).value || '';
   var vd = (document.getElementById('cp-validade')||{}).value; if (vd) { var pvd = vd.split('-'); payload.validade = pvd[2]+'/'+pvd[1]+'/'+pvd[0]; }
   var ok = await enviarParaSheets(payload);
