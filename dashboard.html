@@ -137,6 +137,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 .calc-dia{font-weight:700;font-size:12px;color:var(--grafite);}
 .calc-tot{font-weight:700;margin:2px 0 3px;}
 .calc-it{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media print{body.print-qcad #folha-ponto-print{display:none !important;}body.print-qcad #qcad-print,body.print-qcad #qcad-print *{visibility:visible !important;}body.print-qcad #qcad-print{position:absolute;left:0;top:0;width:100%;}body.print-qcad #qcad-cab{display:block !important;}body.print-qcad .qcad-np{display:none !important;}body.print-qcad .qcad-rol{max-height:none !important;overflow:visible !important;}}
 /* 02/12/2026: calendário de marketing (Marketing) — mesmo modelo do calendário de contas a pagar */
 .calm-h{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--cream);color:var(--mid);margin-left:4px;}
 .calm-tema{font-size:10.5px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -756,6 +757,19 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 
     <!-- EQUIPE -->
     <div id="sec-equipe" class="section">
+      <!-- 22/12/2026: controle mensal do cadastro de clientes por atendente (cobrança) — regras no ℹ️ Regras -->
+      <div class="cc" id="cc-qcad" style="margin-bottom:16px;">
+        <div class="ch" style="flex-wrap:wrap;gap:10px;"><div><div class="ct">📋 Cadastro de clientes por atendente</div><div class="csb" id="qcad-sub">—</div></div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><button class="calc-btn" onclick="qcadMudaMes(-1)">◀</button><span id="qcad-mes" style="font-weight:700;font-size:13px;min-width:110px;text-align:center;">—</span><button class="calc-btn" onclick="qcadMudaMes(1)">▶</button><button class="calc-btn" onclick="qcadToggleRegras()">ℹ️ Regras</button><button class="calc-btn" onclick="imprimirQcad()">🖨 Imprimir</button></div>
+        </div>
+        <div id="qcad-print">
+          <div id="qcad-cab" style="display:none;font-family:'Sora',sans-serif;margin-bottom:8px;"><b style="font-size:16px;">Mayse Flores &amp; Garden — Cadastro de clientes por atendente · <span id="qcad-cab-mes"></span></b><div style="font-size:11px;" id="qcad-cab-sub"></div></div>
+          <div id="qcad-regras" style="display:none;font-size:12px;background:var(--cream);border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.5;"></div>
+          <div id="qcad-tab"><div class="empty">Carregue os dados</div></div>
+          <div id="qcad-evo" style="margin-top:16px;"></div>
+          <div id="qcad-det" style="margin-top:16px;"></div>
+        </div>
+      </div>
       <div class="cc" style="margin-bottom:16px;">
         <div class="ch"><div><div class="ct">Folha de ponto</div><div class="csb">Entrada, saída para almoço, retorno e saída do dia · horas trabalhadas, diferença vs. meta e banco de horas · respeita loja e período selecionados</div></div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -5041,7 +5055,124 @@ function consolidarPontoPorDia(rows){
     return row;
   });
 }
-function renEquipe(){renPontoLst();renCaixaLst();renFuncLst();}
+/* ── CADASTRO DE CLIENTES POR ATENDENTE (22/12/2026, pedido Jax) ──
+   Controle mensal para cobrar as atendentes. Fonte: abas Vendas e Clientes (nada novo na planilha).
+   As regras abaixo são as mesmas escritas no ℹ️ Regras do card — mudou uma, mude a outra. */
+var qcadMes=null,qcadFiltro={at:'',tipo:''};
+var QCAD_TIPOS={id:'Não identificado',sob:'Sem sobrenome',pesq:'Sem "Como nos conheceu"',veio:'Sem "Veio por"'};
+var QCAD_CORES={id:'#c62828',sob:'#B7791F',pesq:'#2C6E9B',veio:'#7A5BA6'};
+var QCAD_PESQ_DESDE=new Date(2026,9,23);
+/* "Veio por" só é cobrado a partir do dia seguinte à 1ª resposta gravada na planilha
+   (até 22/12/2026 o Apps Script descartava a resposta). Sem nenhuma resposta = coluna escondida. */
+function qcadVeioDesde(){
+  var m=null;(D.vendas||[]).forEach(function(v){if(!String(v.Veio_Por||'').trim())return;var d=parsePtD(v.Data);if(d&&(!m||d<m))m=d;});
+  return m?new Date(m.getFullYear(),m.getMonth(),m.getDate()+1):null;
+}
+var QCAD_REGRAS='<b>Regras do controle</b><br>'+
+  '• <b>O que conta:</b> cada venda válida do mês (canceladas e estornos ficam de fora), na conta de quem registrou no PDV. Loja "Pessoal" não entra. Vale o filtro de <b>loja</b> lá de cima; o de período não — o mês é escolhido nas setas ◀ ▶.<br>'+
+  '• <b>Atendente:</b> só quem está na lista de Funcionários. Lançamentos sem atendente (conciliação, dashboard, celular da loja) não são cobrados de ninguém; a quantidade aparece no rodapé da tabela.<br>'+
+  '• <b>Não identificado:</b> venda como "Cliente não identificado", sem nome, sem telefone válido ou com o telefone genérico da loja. Conta só aqui, não se repete nas outras colunas.<br>'+
+  '• <b>Sem sobrenome:</b> nome com uma palavra só, na venda <u>e</u> no cadastro. Nome composto ("Ana Carolina") passa como completo — o sistema não distingue.<br>'+
+  '• <b>Sem "Como nos conheceu":</b> cliente identificado, mas sem resposta no cadastro. Conta a partir de 23/10/2026, quando a pergunta entrou no PDV.<br>'+
+  '• <b>Sem "Veio por":</b> venda sem resposta em "Veio por mensagem ou post nosso?". Conta a partir do dia seguinte à primeira resposta gravada na planilha; até lá a coluna não aparece (o sistema não gravava essa resposta).<br>'+
+  '• <b>Com pendência:</b> vendas com pelo menos uma falta (cada venda conta 1). <b>%</b> = quantidade ÷ vendas da atendente no mês.<br>'+
+  '• <b>Correção:</b> completar o cadastro depois tira a pendência, inclusive de meses anteriores. "Não identificado" e "Veio por" não dá para corrigir depois da venda.';
+function qcadToggleRegras(){var e=document.getElementById('qcad-regras');if(!e)return;e.innerHTML=QCAD_REGRAS;e.style.display=e.style.display==='none'?'block':'none';}
+function qcadMudaMes(n){if(!qcadMes){var h=new Date();qcadMes=new Date(h.getFullYear(),h.getMonth(),1);}qcadMes=new Date(qcadMes.getFullYear(),qcadMes.getMonth()+n,1);renQcad();}
+function qcadGenerico(n){return /n[aã]o identificad/i.test(String(n||''));}
+function qcadCompleto(n){return String(n||'').trim().split(/\s+/).filter(Boolean).length>=2;}
+/* devolve {linhas:[{at,d,v,nome,falta:[...]}], semAt:n} do mês */
+function qcadDados(mes){
+  var fim=new Date(mes.getFullYear(),mes.getMonth()+1,1),cad={},func={},r={linhas:[],semAt:0},veioDesde=qcadVeioDesde();
+  (D.clientes||[]).forEach(function(c){var k=telKey(c.Telefone);if(k)cad[k]=c;});
+  (D.funcionarios||[]).forEach(function(f){var k=nStr(f.Nome).trim();if(k)func[k]=String(f.Nome).trim();});
+  vendasValidas(gLojaOnly(D.vendas)).forEach(function(v){
+    if(lSlug(v.Loja||'')==='pessoal')return;
+    var d=parsePtD(v.Data);if(!d||d<mes||d>=fim)return;
+    var at=func[nStr(v.Operador).trim()];if(!at){r.semAt++;return;}
+    var k=telKey(v.Telefone),c=k?cad[k]:null,nome=String(v.Cliente||'').trim(),falta=[];
+    if(!nome||!k||qcadGenerico(nome)||(c&&qcadGenerico(c.Nome)))falta.push('id');
+    else{
+      if(!qcadCompleto(nome)&&!qcadCompleto(c&&c.Nome))falta.push('sob');
+      if(d>=QCAD_PESQ_DESDE&&!String((c&&c.Como_Conheceu)||'').trim())falta.push('pesq');
+    }
+    if(veioDesde&&d>=veioDesde&&!String(v.Veio_Por||'').trim())falta.push('veio');
+    r.linhas.push({at:at,d:d,v:v,nome:nome,falta:falta});
+  });
+  return r;
+}
+function qcadResumo(linhas){
+  var o={};
+  linhas.forEach(function(l){var a=o[l.at]=o[l.at]||{at:l.at,n:0,pend:0,id:0,sob:0,pesq:0,veio:0};a.n++;if(l.falta.length)a.pend++;l.falta.forEach(function(f){a[f]++;});});
+  return Object.keys(o).map(function(k){return o[k];}).sort(function(a,b){return b.pend-a.pend||b.n-a.n;});
+}
+function qcadPct(q,n){return n?Math.round(q/n*100)+'%':'—';}
+function qcadNomeMes(m){var s=MESES_PT[m.getMonth()]+'/'+m.getFullYear();return s.charAt(0).toUpperCase()+s.slice(1);}
+function qcadFiltrar(at,tipo){
+  var igual=qcadFiltro.at===at&&qcadFiltro.tipo===tipo;qcadFiltro=igual?{at:'',tipo:''}:{at:at,tipo:tipo};renQcad();
+  var el=document.getElementById('qcad-det');if(el&&!igual&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renQcad(){
+  var tab=document.getElementById('qcad-tab');if(!tab)return;
+  if(!qcadMes){var h=new Date();qcadMes=new Date(h.getFullYear(),h.getMonth(),1);}
+  var dados=qcadDados(qcadMes),res=qcadResumo(dados.linhas),nm=qcadNomeMes(qcadMes);
+  sEl('qcad-mes',nm);sEl('qcad-cab-mes',nm);
+  var tot={at:'Total',n:0,pend:0,id:0,sob:0,pesq:0,veio:0};
+  res.forEach(function(a){['n','pend','id','sob','pesq','veio'].forEach(function(c){tot[c]+=a[c];});});
+  var lojas=Array.from(lojasAtivas).filter(function(l){return l!=='pessoal';}).map(function(l){return LNOMES[l]||l;}).join(', ');
+  var sub=tot.pend+' de '+tot.n+' vendas com pendência ('+qcadPct(tot.pend,tot.n)+') · lojas: '+(lojas||'—');
+  sEl('qcad-sub',sub+' · toque num número para ver os clientes');sEl('qcad-cab-sub',sub);
+  // "Veio por" só aparece a partir do mês em que passou a ser gravado
+  var veioDesde=qcadVeioDesde(),tipos=['id','sob','pesq','veio'].filter(function(t){var f=new Date(qcadMes.getFullYear(),qcadMes.getMonth()+1,1);return t==='pesq'?f>QCAD_PESQ_DESDE:(t==='veio'?!!veioDesde&&f>veioDesde:true);});
+  if(!res.length){tab.innerHTML='<div class="empty">Nenhuma venda de atendente neste mês/loja</div>';}
+  else{
+    var cel=function(a,t){var q=t==='pend'?a.pend:a[t],cor=t==='pend'?'var(--grafite)':QCAD_CORES[t],on=qcadFiltro.at===(a===tot?'':a.at)&&qcadFiltro.tipo===t;
+      if(!q)return '<td style="color:var(--vf);">0</td>';
+      return '<td><button type="button" data-at="'+(a===tot?'':escAttr(a.at))+'" data-t="'+t+'" onclick="qcadFiltrar(this.dataset.at,this.dataset.t)" style="font-family:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer;border:1.5px solid '+(on?cor:'var(--border)')+';background:#fff;color:'+cor+';white-space:nowrap;">'+q+' <span style="font-weight:400;font-size:11px;">'+qcadPct(q,a.n)+'</span></button></td>';};
+    var lin=function(a){return '<td><b>'+esc(a.at)+'</b></td><td>'+a.n+'</td>'+cel(a,'pend')+tipos.map(function(t){return cel(a,t);}).join('');};
+    tab.innerHTML='<div class="tw"><table class="dt"><thead><tr><th>Atendente</th><th>Vendas</th><th>Com pendência</th>'+tipos.map(function(t){return '<th>'+esc(QCAD_TIPOS[t])+'</th>';}).join('')+'<th class="qcad-np"></th></tr></thead><tbody>'+
+      res.map(function(a){return '<tr>'+lin(a)+'<td class="qcad-np"><button class="calc-btn" data-at="'+escAttr(a.at)+'" onclick="qcadCopiar(this.dataset.at)" style="white-space:nowrap;">📋 Copiar cobrança</button></td></tr>';}).join('')+
+      '</tbody>'+(res.length>1?'<tfoot><tr>'+lin(tot)+'<td class="qcad-np"></td></tr></tfoot>':'')+'</table></div>'+
+      (dados.semAt?'<div style="font-size:11px;color:var(--light);margin-top:4px;">'+dados.semAt+' lançamento(s) sem atendente (conciliação, dashboard, celular da loja) fora da conta</div>':'');
+  }
+  // evolução: % de vendas com pendência, 6 meses até o mês exibido
+  var meses=[],por={};for(var i=5;i>=0;i--)meses.push(new Date(qcadMes.getFullYear(),qcadMes.getMonth()-i,1));
+  meses.forEach(function(m,ix){qcadResumo(qcadDados(m).linhas).forEach(function(a){(por[a.at]=por[a.at]||{})[ix]=a;});});
+  var tEvo=[['id','Não identificado'],['sob','Sem sobrenome'],['pesq','Sem "Como nos conheceu"']];
+  document.getElementById('qcad-evo').innerHTML=!Object.keys(por).length?'':'<div style="font-size:12px;font-weight:700;color:var(--mid);margin-bottom:6px;">📈 Evolução (% das vendas de cada uma)</div><div class="tw"><table class="dt"><thead><tr><th>Atendente</th><th>Falta</th>'+meses.map(function(m){return '<th>'+MESES_PT[m.getMonth()].slice(0,3)+'/'+String(m.getFullYear()).slice(2)+'</th>';}).join('')+'</tr></thead><tbody>'+
+    Object.keys(por).sort().map(function(at){return tEvo.map(function(t,j){return '<tr>'+(j?'':'<td rowspan="3"><b>'+esc(at)+'</b></td>')+'<td style="color:'+QCAD_CORES[t[0]]+';">'+esc(t[1])+'</td>'+meses.map(function(m,ix){var a=por[at][ix],na=t[0]==='pesq'&&m<new Date(2026,10,1);return '<td>'+(a&&!na?qcadPct(a[t[0]],a.n):'—')+'</td>';}).join('')+'</tr>';}).join('');}).join('')+
+    '</tbody></table></div><div style="font-size:11px;color:var(--light);margin-top:4px;">— = sem vendas no mês, ou pergunta que ainda não valia o mês inteiro ("Como nos conheceu" entrou em 23/10/2026)</div>';
+  // lista de vendas com pendência
+  var f=qcadFiltro,lst=dados.linhas.filter(function(l){return l.falta.length&&(!f.at||l.at===f.at)&&(!f.tipo||f.tipo==='pend'||l.falta.indexOf(f.tipo)>=0);}).sort(function(a,b){return b.d-a.d||String(b.v.Hora||'').localeCompare(String(a.v.Hora||''));});
+  var tit=(f.at||'Todas as atendentes')+' · '+(f.tipo&&f.tipo!=='pend'?QCAD_TIPOS[f.tipo]:'todas as pendências');
+  document.getElementById('qcad-det').innerHTML=!lst.length?'':'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><div style="font-size:12px;font-weight:700;color:var(--mid);">🔎 '+lst.length+' venda(s) — '+esc(tit)+'</div>'+(f.at||f.tipo?'<button class="calc-btn qcad-np" onclick="qcadFiltro={at:\'\',tipo:\'\'};renQcad()">✕ Ver todas</button>':'')+'</div>'+
+    '<div class="tw qcad-rol" style="max-height:420px;overflow-y:auto;"><table class="dt"><thead><tr><th>Data</th><th>Atendente</th><th>Loja</th><th>Cliente</th><th>Telefone</th><th>Total</th><th>O que falta</th></tr></thead><tbody>'+
+    lst.map(function(l){return '<tr><td style="white-space:nowrap;">'+fmtDateBR(l.d)+' '+fmtHora(l.v.Hora)+'</td><td>'+esc(l.at)+'</td><td>'+esc(lojaNome(lSlug(l.v.Loja||'')))+'</td><td>'+esc(l.nome)+'</td><td style="white-space:nowrap;">'+(l.falta.indexOf('id')>=0?'—':esc(l.v.Telefone))+'</td><td style="white-space:nowrap;">'+fmt(l.v.Total)+'</td><td>'+l.falta.map(function(t){return '<span style="display:inline-block;font-size:10px;font-weight:700;color:#fff;background:'+QCAD_CORES[t]+';border-radius:999px;padding:2px 8px;margin:1px 3px 1px 0;white-space:nowrap;">'+esc(QCAD_TIPOS[t])+'</span>';}).join('')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+/* texto pronto para mandar à atendente (só copia; quem envia é o Jax ou a Mayse) */
+function qcadTexto(at){
+  var a=qcadResumo(qcadDados(qcadMes).linhas).filter(function(x){return x.at===at;})[0];if(!a)return '';
+  var h=new Date(),atual=h.getFullYear()===qcadMes.getFullYear()&&h.getMonth()===qcadMes.getMonth(),L=[];
+  L.push('Oi, '+at+'! Segue o cadastro de clientes de '+MESES_PT[qcadMes.getMonth()].toLowerCase()+'/'+qcadMes.getFullYear()+(atual?' (até '+fmtDateBR(h).slice(0,5)+')':'')+':','');
+  L.push('Vendas registradas: '+a.n);
+  [['id','Cliente não identificado'],['sob','Cliente sem sobrenome'],['pesq','Sem resposta em "Como nos conheceu?"'],['veio','Sem resposta em "Veio por mensagem ou post nosso?"']].forEach(function(t){if(a[t[0]])L.push('• '+t[1]+': '+a[t[0]]+' ('+qcadPct(a[t[0]],a.n)+')');});
+  if(!a.pend){L.push('','Tudo completo neste mês. Obrigado pelo capricho! 🌸');return L.join('\n');}
+  L.push('','Esses dados servem para a gente avisar o cliente das novidades e saber o que traz gente para a loja. Em toda venda, por favor: peça telefone, nome e sobrenome e marque as perguntas do PDV.');
+  if(a.sob)L.push('Para acertar quem está sem sobrenome: digite o telefone do cliente no PDV e toque em "Completar cadastro".');
+  return L.join('\n');
+}
+function qcadCopiar(at){
+  var tx=qcadTexto(at),ok=function(){showToast('Mensagem para '+at+' copiada — é só colar no WhatsApp');};
+  var manual=function(){var t=document.createElement('textarea');t.value=tx;document.body.appendChild(t);t.select();var c=false;try{c=document.execCommand('copy');}catch(e){}t.remove();if(c)ok();else window.prompt('Copie a mensagem:',tx);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(ok,manual);else manual();
+}
+function imprimirQcad(){
+  document.body.classList.add('print-qcad');
+  var tirar=function(){document.body.classList.remove('print-qcad');window.removeEventListener('afterprint',tirar);};
+  window.addEventListener('afterprint',tirar);
+  setTimeout(function(){window.print();},50);
+}
+function renEquipe(){try{renQcad();}catch(e){console.error('[cadastro por atendente]',e);}renPontoLst();renCaixaLst();renFuncLst();}
 function renFuncLst(){
   var lst=document.getElementById('func-lst');if(!lst)return;
   if(!D.funcionarios.length){lst.innerHTML='<div class="empty">Nenhum funcionário cadastrado</div>';return;}
