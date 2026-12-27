@@ -244,6 +244,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 .pie-val{font-weight:600;color:var(--grafite);}
 .mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:16px;}
 .mov.open{display:flex;}
+#m-produto{z-index:320;} /* 27/12/2026: abre por cima do orçamento */
 .mo{background:var(--branco);border-radius:var(--r);padding:28px;width:540px;max-width:100%;max-height:90vh;overflow-y:auto;position:relative;}
 .mt{font-size:17px;font-weight:600;color:var(--vf);margin-bottom:3px;}
 .mst{font-size:12px;color:var(--light);margin-bottom:20px;}
@@ -1025,14 +1026,14 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 <div class="fg"><label class="fl">Predecessor (opcional)</label><select class="fsl" id="fpj-pred"><option value="">Nenhum — libera imediatamente</option></select></div>
 <div class="fmsg" id="fm-proj"></div><div class="mft"><button class="btn-cn" onclick="fM('projeto')">Cancelar</button><button class="btn-sb" id="btn-fproj" onclick="subProjeto()"><div class="msp" id="sp-proj"></div>Criar projeto</button></div></div></div>
 
-<div class="mov" id="m-orcamento" onclick="cMov(event,'m-orcamento')"><div class="mo" style="max-width:640px;"><button class="mc" onclick="fM('orcamento')">×</button>
-<div class="mt" id="morc-ttl">🧾 Novo orçamento</div><div class="mst">Preço de venda sempre vem do Estoque. O estoque só é baixado quando a venda for gerada (após aprovado/pago).</div>
-<div class="fg2"><div class="fg"><label class="fl">Cliente *</label><input class="fi" id="orc-cli" type="text" placeholder="Nome do cliente" list="orc-cli-list"><datalist id="orc-cli-list"></datalist></div><div class="fg"><label class="fl">Telefone</label><input class="fi" id="orc-tel" type="tel" placeholder="(11) 99999-9999"></div></div>
+<div class="mov" id="m-orcamento" onclick="cMov(event,'m-orcamento')"><div class="mo" style="max-width:860px;"><button class="mc" onclick="fM('orcamento')">×</button>
+<div class="mt" id="morc-ttl">🧾 Novo orçamento</div><div class="mst">O preço de venda vem do Estoque e pode ser ajustado só neste orçamento (o Estoque não muda). O estoque só é baixado quando a venda for gerada (após aprovado/pago).</div>
+<div class="fg2"><div class="fg"><label class="fl">Cliente *</label><input class="fi" id="orc-cli" type="text" placeholder="Nome do cliente" list="orc-cli-list" oninput="orcPreencherTel()" onchange="orcPreencherTel()"><datalist id="orc-cli-list"></datalist></div><div class="fg"><label class="fl">Telefone</label><input class="fi" id="orc-tel" type="tel" placeholder="(11) 99999-9999"></div></div>
 <div class="fg2"><div class="fg"><label class="fl">Assunto</label><input class="fi" id="orc-assunto" type="text" placeholder="Ex: Buquê para casamento"></div><div class="fg"><label class="fl">Data *</label><input class="fi" id="orc-dt" type="date"></div></div>
 <div class="fg2"><div class="fg"><label class="fl">Loja *</label><select class="fsl" id="orc-lj" onchange="renOrcProdList()"><option value="juquia">Juquiá</option><option value="cambuci">Cambuci</option><option value="pessoal">Pessoal</option></select></div><div class="fg"></div></div>
 <div class="fg"><label class="fl">Itens</label></div>
 <datalist id="orc-prod-list"></datalist>
-<div id="orc-it-hdr" style="display:grid;grid-template-columns:1.6fr 55px 70px 80px 80px 80px 24px;gap:6px;font-size:10px;color:var(--light);padding:0 2px 4px;">
+<div id="orc-it-hdr" style="display:grid;grid-template-columns:minmax(220px,1fr) 52px 56px 92px 84px 84px 24px;gap:6px;font-size:10px;color:var(--light);padding:0 2px 4px;">
   <div>Produto</div><div>Qtd</div><div>Unid.</div><div>Venda</div><div>Total</div><div>Lucro</div><div></div>
 </div>
 <div id="orc-it-lst"></div>
@@ -4593,7 +4594,7 @@ async function subSai(){
 
 /* ── MODAL CLIENTE ── */
 function abMCli(){cliEdit=null;sEl('m-cli-ttl','Cadastrar cliente');['fcn','fct'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('fm-cli').className='fmsg';document.getElementById('m-cliente').classList.add('open');}
-async function subCli(){var nm=document.getElementById('fcn').value.trim(),tel=document.getElementById('fct').value.trim();if(!nm||!tel){sFMsg('fm-cli','Preencha nome e telefone','err');return;}setML('btn-fcli','sp-cli',true);var ok=await apiPost({tipo:'upsert_cliente',telefone:tel,nome:nm,loja:document.getElementById('fcl').value,operador:'Jax'});setML('btn-fcli','sp-cli',false);if(ok){showToast('Cliente salvo!');fM('cliente');}else sFMsg('fm-cli','Erro ao salvar','err');}
+async function subCli(){var nm=document.getElementById('fcn').value.trim(),tel=document.getElementById('fct').value.trim();if(!nm||!tel){sFMsg('fm-cli','Preencha nome e telefone','err');return;}setML('btn-fcli','sp-cli',true);var ok=await apiPost({tipo:'upsert_cliente',telefone:tel,nome:nm,loja:document.getElementById('fcl').value,operador:'Jax'});setML('btn-fcli','sp-cli',false);if(ok){var k=telKey(tel),ex=(D.clientes||[]).find(function(c){return k&&telKey(c.Telefone)===k;});if(ex)ex.Nome=nm;else D.clientes.push({Telefone:tel,Nome:nm,Loja:document.getElementById('fcl').value,Data_Cadastro:new Date().toLocaleDateString('pt-BR')});showToast('Cliente salvo!');fM('cliente');if(secAtiva==='clientes'&&typeof renCli==='function')renCli();}else sFMsg('fm-cli','Erro ao salvar','err');}
 
 /* ── MODAL PRODUTO ── */
 var mpEditIdx=null;
@@ -5385,7 +5386,7 @@ function abMOrc(dupId,isDup,isEdit){
   orcItens=[];
   document.getElementById('orc-it-lst').innerHTML='';
   var dl2=document.getElementById('orc-cli-list');
-  dl2.innerHTML=[...new Set(D.clientes.map(function(c){return c.Nome;}))].map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+  dl2.innerHTML=orcListaClientes().map(function(c){return '<option value="'+esc(c.nome)+'" label="'+esc(c.tel)+'">';}).join('');
   if(dupId){
     var o=D.orcamentos.find(function(x){return x.ID===dupId;});
     if(o){
@@ -5402,7 +5403,7 @@ function abMOrc(dupId,isDup,isEdit){
       }
       renOrcProdList();
       var itens=D.orcamentoItens.filter(function(it){return it.OrcamentoID===dupId;});
-      itens.forEach(function(it){addOrcItem(it.Produto,it.Qtd,it.Unidade);});
+      itens.forEach(function(it){addOrcItem(it.Produto,it.Qtd,it.Unidade,isEdit?parseFloat(it.PrecoVenda):undefined);});
       if(!itens.length)addOrcItem();
     }
   } else {
@@ -5412,17 +5413,18 @@ function abMOrc(dupId,isDup,isEdit){
   }
   document.getElementById('m-orcamento').classList.add('open');
 }
-function addOrcItem(prodPre,qtdPre,unidPre){
+function addOrcItem(prodPre,qtdPre,unidPre,pvPre){
   var id=Date.now()+Math.random();
-  orcItens.push({id:id,produto:prodPre||'',qtd:qtdPre||1,unidade:unidPre||'un',pv:0,pc:0});
+  // 27/12/2026: venda vem do Estoque e pode ser ajustada só neste orçamento (pvManual)
+  orcItens.push({id:id,produto:prodPre||'',qtd:qtdPre||1,unidade:unidPre||'un',pv:0,pc:0,pvManual:(pvPre>0)?pvPre:null});
   var div=document.createElement('div');
   div.id='orcit-'+id;
-  div.style.cssText='display:grid;grid-template-columns:1.6fr 55px 70px 80px 80px 80px 24px;gap:6px;margin-bottom:2px;align-items:center;';
+  div.style.cssText='display:grid;grid-template-columns:minmax(220px,1fr) 52px 56px 92px 84px 84px 24px;gap:6px;margin-bottom:2px;align-items:center;';
   div.innerHTML=
     '<input class="fi" placeholder="Produto" list="orc-prod-list" value="'+esc(prodPre||'').replace(/—/g,'')+'" style="padding:6px 8px;font-size:12px;" oninput="updOrcItemProduto('+id+',this.value)">'+
     '<input class="fi" type="number" min="1" value="'+(qtdPre||1)+'" style="padding:6px 8px;font-size:12px;text-align:center;" oninput="updOrcItemField('+id+',\'qtd\',this.value)">'+
     '<input class="fi" type="text" value="'+esc(unidPre||'un').replace(/—/g,'un')+'" style="padding:6px 8px;font-size:12px;text-align:center;" oninput="updOrcItemField('+id+',\'unidade\',this.value)">'+
-    '<div class="orcit-pv" style="font-size:12px;text-align:right;color:var(--mid);">—</div>'+
+    '<input class="fi orcit-pv" type="number" min="0" step="0.01" placeholder="—" title="Preço de venda deste orçamento (vem do Estoque; mudar aqui não altera o Estoque)" style="padding:6px 8px;font-size:12px;text-align:right;" oninput="updOrcItemPv('+id+',this.value)">'+
     '<div class="orcit-tot" style="font-size:12px;text-align:right;font-weight:600;">—</div>'+
     '<div class="orcit-luc" style="font-size:11px;text-align:right;color:var(--vf);">—</div>'+
     '<button type="button" onclick="rmOrcItem('+id+')" style="width:22px;height:22px;border-radius:50%;border:1px solid var(--border);background:none;cursor:pointer;font-size:14px;color:var(--light);">×</button>';
@@ -5432,6 +5434,29 @@ function addOrcItem(prodPre,qtdPre,unidPre){
   warn.style.cssText='display:none;font-size:11px;color:#a15c00;margin:-2px 0 8px 2px;';
   document.getElementById('orc-it-lst').appendChild(warn);
   if(prodPre)updOrcItemProduto(id,prodPre);
+}
+function updOrcItemPv(id,v){
+  var it=orcItens.find(function(x){return x.id===id;}); if(!it)return;
+  var n=parseFloat(v);
+  it.pvManual=(v===''||isNaN(n))?null:n;
+  it.pv=it.pvManual!=null?it.pvManual:(it.pvEst||0);
+  renOrcTotais();
+}
+// lista de clientes p/ o orçamento: nome + telefone (o cliente recém-cadastrado já entra em D.clientes)
+function orcListaClientes(){
+  var vis={},out=[];
+  (D.clientes||[]).forEach(function(c){var nm=String(c.Nome||'').trim();if(!nm)return;var k=nStr(nm)+'|'+telKey(c.Telefone);if(vis[k])return;vis[k]=1;out.push({nome:nm,tel:String(c.Telefone||'').trim()});});
+  return out;
+}
+function orcPreencherTel(){
+  var nm=nStr(document.getElementById('orc-cli').value);if(!nm)return;
+  var achados=orcListaClientes().filter(function(c){return nStr(c.nome)===nm&&c.tel;});
+  if(achados.length)document.getElementById('orc-tel').value=achados[achados.length-1].tel;
+}
+// "Cadastrar produto" de dentro do orçamento: abre o cadastro por cima, já com nome e loja do orçamento
+function abMProdOrc(nome){
+  abMProd(undefined,nome);
+  var lj=document.getElementById('orc-lj');if(lj)document.getElementById('fp-lj').value=lj.value;
 }
 function findOrcProd(nome,loja){
   var n=nStr(nome);
@@ -5444,14 +5469,14 @@ function updOrcItemProduto(id,val){
   var p=findOrcProd(val,loja);
   var warn=document.getElementById('orcit-warn-'+id);
   if(p){
-    it.pv=parseFloat(p.Preco_Venda||0); it.pc=parseFloat(p.Preco_Custo||0);
+    it.pc=parseFloat(p.Preco_Custo||0); it.pvEst=parseFloat(p.Preco_Venda||0); it.pv=it.pvManual!=null?it.pvManual:it.pvEst;
     if(warn){warn.style.display='none';warn.innerHTML='';}
   } else {
-    it.pv=0; it.pc=0;
+    it.pc=0; it.pvEst=0; it.pv=it.pvManual!=null?it.pvManual:0;
     if(warn){
       if(val.trim()){
         warn.style.display='block';
-        warn.innerHTML='⚠️ Produto não encontrado no estoque ('+esc(LNOMES[loja]||loja)+'). <a href="javascript:void(0)" onclick=\'abMProd(undefined,'+JSON.stringify(val)+')\' style="color:var(--vj);font-weight:600;">Cadastrar produto</a>';
+        warn.innerHTML='⚠️ Produto não encontrado no estoque ('+esc(LNOMES[loja]||loja)+'). <a href="javascript:void(0)" data-nome="'+esc(val)+'" onclick="abMProdOrc(this.dataset.nome)" style="color:var(--vj);font-weight:600;">Cadastrar produto</a>';
       } else { warn.style.display='none'; warn.innerHTML=''; }
     }
   }
@@ -5466,7 +5491,7 @@ function refreshOrcItensProduto(){
   var loja=document.getElementById('orc-lj').value;
   orcItens.forEach(function(it){
     var p=findOrcProd(it.produto,loja);
-    if(p){it.pv=parseFloat(p.Preco_Venda||0);it.pc=parseFloat(p.Preco_Custo||0);var w=document.getElementById('orcit-warn-'+it.id);if(w){w.style.display='none';w.innerHTML='';}}
+    if(p){it.pvEst=parseFloat(p.Preco_Venda||0);it.pc=parseFloat(p.Preco_Custo||0);it.pv=it.pvManual!=null?it.pvManual:it.pvEst;var w=document.getElementById('orcit-warn-'+it.id);if(w){w.style.display='none';w.innerHTML='';}}
     renOrcItemRow(it.id);
   });
   renOrcTotais();
@@ -5489,7 +5514,9 @@ function renOrcItemRow(id){
   var it=orcItens.find(function(x){return x.id===id;}); if(!it)return;
   var div=document.getElementById('orcit-'+id); if(!div)return;
   var c=calcOrcRateio(it);
-  div.querySelector('.orcit-pv').textContent=it.pv?fmt(it.pv):'—';
+  var pvEl=div.querySelector('.orcit-pv');
+  if(pvEl&&document.activeElement!==pvEl)pvEl.value=it.pv?Number(it.pv).toFixed(2):'';
+  if(pvEl){pvEl.style.color=(it.pvManual!=null&&it.pvEst&&Math.abs(it.pvManual-it.pvEst)>0.004)?'#a15c00':'';pvEl.title=it.pvEst?('Estoque: '+fmt(it.pvEst)+(it.pvManual!=null?' · ajustado neste orçamento':'')):'Preço de venda deste orçamento';}
   div.querySelector('.orcit-tot').textContent=fmt(c.total);
   div.querySelector('.orcit-luc').textContent=fmt(c.lucro);
 }
