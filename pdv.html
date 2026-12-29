@@ -345,6 +345,20 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
   </div>
 </div>
 
+<!-- ══ SENHA DO SISTEMA ══ -->
+<div id="senha-screen" style="display:none;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#1c3a12;">
+  <div class="lock-logo">Mayse</div>
+  <div class="lock-ico">🔑</div>
+  <div class="lock-title" style="color:#fff">Senha do sistema</div>
+  <div class="lock-desc" id="ss-desc" style="color:rgba(255,255,255,.7)"></div>
+  <div class="lock-form">
+    <input class="lf-input" id="ss-senha" type="password" autocomplete="current-password" placeholder="Digite a senha" onkeydown="if(event.key==='Enter')salvarSenhaSistema()">
+    <div class="lock-err" id="ss-err"></div>
+    <button class="lf-btn" id="ss-btn" onclick="salvarSenhaSistema()">Entrar</button>
+    <div id="ss-depois" onclick="adiarSenhaSistema()" style="text-align:center;margin-top:14px;font-size:13px;color:rgba(255,255,255,.7);text-decoration:underline;cursor:pointer;">Agora não: continuar vendendo (fica guardado no aparelho)</div>
+  </div>
+</div>
+
 <!-- ══ BLOCKED ══ -->
 <div id="blocked-screen">
   <div class="lock-logo">Mayse</div>
@@ -1017,15 +1031,14 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 
 // ── CONFIG ─────────────────────────────────────────────────
 var URL_ATUAL='https://script.google.com/macros/s/AKfycbwhWrLKntn1bS4nfpDViQp9gFDVfa9GgT8cTYbITYI_GL8mMnakz0taQMoYM74oXks/exec';
-var TOKEN_ATUAL='mayseJuquia2026Sistema';
+// 29/12/2026: a senha NÃO fica mais no código (o GitHub é público). Cada aparelho pede uma vez e guarda.
 var URL_VERSAO=6; // 10/10/2026: planilha migrada para a conta mayse.sistema@gmail.com
 if(parseInt(localStorage.getItem('mayse_v3_urlver')||'0',10)<URL_VERSAO){
   localStorage.setItem('mayse_v3_url',URL_ATUAL);
-  localStorage.setItem('mayse_v3_token',TOKEN_ATUAL);
   localStorage.setItem('mayse_v3_urlver',String(URL_VERSAO));
 }
 var webhookUrl    = localStorage.getItem('mayse_v3_url')   || URL_ATUAL;
-var tokenSecreto  = localStorage.getItem('mayse_v3_token') || TOKEN_ATUAL;
+var tokenSecreto  = localStorage.getItem('mayse_v3_token') || '';
 var pdvNome       = localStorage.getItem('mayse_v3_nome')  || '';
 var pdvLoja       = localStorage.getItem('mayse_v3_loja')  || 'juquia';
 var operador      = localStorage.getItem('mayse_v3_op')    || '';
@@ -1100,8 +1113,13 @@ var encTipo = 'Futura';
 // ── INIT ────────────────────────────────────────────────────
 (function init() {
   atualizarIndicadorFila();
+  if (!tokenSecreto) { // aparelho novo (ou dados do navegador apagados): pede a senha do sistema
+    document.getElementById('loading-screen').style.display = 'none';
+    pedirSenhaSistema(true);
+    return;
+  }
   filaProcessar();
-  if (!webhookUrl || !tokenSecreto || !pdvNome) {
+  if (!webhookUrl || !pdvNome) {
     document.getElementById('loading-screen').style.display = 'none';
     document.getElementById('lock-screen').style.display = 'flex';
     carregarFuncPadraoLock();
@@ -1109,6 +1127,52 @@ var encTipo = 'Futura';
   }
   validarPdv();
 })();
+// ── SENHA DO SISTEMA (29/12/2026) ───────────────────────────
+// Aparece quando o aparelho ainda não tem a senha ou quando ela foi trocada
+// (o servidor responde "Não autorizado"). Enquanto a senha nova não é digitada,
+// as vendas continuam sendo guardadas na fila do aparelho e são enviadas depois.
+var senhaAdiadaAte = 0;
+function ehNaoAutorizado(erro) { return /n[aã]o autorizado/i.test(String(erro || '')); }
+function pedirSenhaSistema(primeira) {
+  var tela = document.getElementById('senha-screen');
+  if (!tela || tela.style.display === 'flex') return;
+  if (!primeira && Date.now() < senhaAdiadaAte) return;
+  hideLoadingScreen();
+  document.getElementById('ss-desc').textContent = primeira
+    ? 'Digite a senha do sistema para usar este aparelho. Só precisa fazer isso uma vez.'
+    : 'A senha do sistema mudou. Digite a senha nova. As vendas deste aparelho estão guardadas e serão enviadas em seguida.';
+  document.getElementById('ss-depois').style.display = primeira ? 'none' : 'block';
+  document.getElementById('ss-err').style.display = 'none';
+  tela.dataset.primeira = primeira ? '1' : '';
+  tela.style.display = 'flex';
+}
+function adiarSenhaSistema() {
+  senhaAdiadaAte = Date.now() + 10 * 60 * 1000; // lembra de novo em 10 min
+  document.getElementById('senha-screen').style.display = 'none';
+}
+function salvarSenhaSistema() {
+  var inp = document.getElementById('ss-senha'), err = document.getElementById('ss-err'), btn = document.getElementById('ss-btn');
+  var nova = inp.value.trim();
+  if (!nova) return;
+  btn.disabled = true; btn.textContent = 'Verificando…'; err.style.display = 'none';
+  fetchComLimite(webhookUrl + '?token=' + encodeURIComponent(nova) + '&sheet=Funcionarios', 15000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d || !Array.isArray(d.data)) { throw {senha: ehNaoAutorizado(d && d.erro)}; }
+      tokenSecreto = nova; localStorage.setItem('mayse_v3_token', nova); inp.value = '';
+      var primeira = document.getElementById('senha-screen').dataset.primeira === '1';
+      if (primeira) { location.reload(); return; }
+      document.getElementById('senha-screen').style.display = 'none';
+      var fila = filaObter(); fila.forEach(function(it){ it.ultimaTentativa = 0; }); filaSalvar(fila);
+      showToast('Senha salva. Enviando o que estava guardado…');
+      filaProcessar(); carregarEstoque();
+    })
+    .catch(function(e){
+      err.textContent = e && e.senha ? 'Senha incorreta. Confira e tente de novo.' : 'Não consegui verificar. Confira a internet e tente de novo.';
+      err.style.display = 'block';
+    })
+    .then(function(){ btn.disabled = false; btn.textContent = 'Entrar'; });
+}
 function hideLoadingScreen() {
   var el = document.getElementById('loading-screen');
   if (el) el.style.display = 'none';
@@ -1121,6 +1185,7 @@ function validarPdv() {
   fetchComLimite(url, 8000)
     .then(function(r){return r.json();})
     .then(function(d){
+      if (ehNaoAutorizado(d && d.erro)) { iniciarApp(); pedirSenhaSistema(false); return; }
       if (d.ativo === false) { mostrarBloqueado(); return; }
       iniciarApp();
     })
@@ -1573,7 +1638,7 @@ function checkLockForm() {
 function carregarFuncPadraoLock(){
   var sel = document.getElementById('lf-func-padrao');
   if (!sel) return;
-  fetch(URL_ATUAL + '?token=' + encodeURIComponent(TOKEN_ATUAL) + '&sheet=Funcionarios')
+  fetch(URL_ATUAL + '?token=' + encodeURIComponent(tokenSecreto) + '&sheet=Funcionarios')
     .then(function(r){ return r.json(); })
     .then(function(d){
       var opts = '<option value="">Nenhum — sempre perguntar</option>';
@@ -1587,7 +1652,7 @@ function carregarFuncPadraoLock(){
 
 function salvarConfigLock() {
   var url   = URL_ATUAL;
-  var token = TOKEN_ATUAL;
+  var token = tokenSecreto;
   var nome  = document.getElementById('lf-nome').value.trim();
   var loja  = document.getElementById('lf-loja').value;
   var funcPadrao = document.getElementById('lf-func-padrao').value;
@@ -1722,6 +1787,7 @@ async function postServidor(corpo) {
     try { j = JSON.parse(txt); } catch(e) {}
     if (!j) return {ok:false, rede:true, erro:'Resposta inválida do servidor (HTTP ' + r.status + ')'};
     if (j.ok) return {ok:true, duplicada: !!j.duplicada};
+    if (ehNaoAutorizado(j.erro)) { pedirSenhaSistema(false); return {ok:false, rede:false, erro:'senha do sistema mudou'}; }
     return {ok:false, rede:false, erro: j.erro || 'O servidor recusou a gravação'};
   } catch(e) {
     return {ok:false, rede:true, erro: (e && e.name === 'AbortError') ? 'Tempo esgotado' : 'Sem conexão'};
@@ -1897,6 +1963,7 @@ function apiGet(sheet, extra) {
   // 21/10/2026 (backlog 89): com sinal fraco o celular diz "online" mas a resposta
   // nunca chega -> o PDV ficava preso no "Carregando". Agora desiste em 12 s e usa o cache.
   return fetchComLimite(url, 12000).then(function(r){return r.json();}).then(function(d){
+    if (ehNaoAutorizado(d && d.erro)) { pedirSenhaSistema(false); throw new Error('senha'); } // não grava o erro por cima do cache
     try { localStorage.setItem(chaveCache, JSON.stringify(d)); } catch(e) {}
     return d;
   }).catch(function(){
