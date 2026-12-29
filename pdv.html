@@ -410,7 +410,7 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
   <div class="lock-logo">Mayse</div>
   <div class="lock-ico">💰</div>
   <div class="lock-title">Abrir caixa</div>
-  <div class="lock-desc">Informe a loja e o valor em dinheiro no caixa para começar o dia.</div>
+  <div class="lock-desc">Informe a loja e o valor em dinheiro no caixa para começar o dia. Cada loja tem um só caixa aberto por vez: se alguém já abriu, você entra no dele.</div>
   <div class="cx-info" id="cx-quem"></div>
   <div id="cx-aberto-aviso" style="display:none;background:#FFF6E0;border:1px solid #E8C26A;border-radius:12px;padding:12px;margin:0 0 14px;font-size:13px;color:#5a4300;max-width:340px;"></div>
   <div class="lock-form">
@@ -1266,7 +1266,7 @@ function verificarPonto() {
       if (statusAlmocoHoje()) mostrarAlmocoBloqueado();
       return;
     }
-    var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; }).pop();
+    var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; })[0]; // vale sempre a 1ª abertura do dia
     // 06/12/2026: só entra direto se ESTE aparelho já bateu ponto hoje. Antes qualquer
     // celular configurado para a loja entrava no caixa aberto como se fosse quem abriu
     // (05/12: o celular do Jax entrou como "Marina" em Juquiá e, ao fechar para ir ao
@@ -1477,7 +1477,7 @@ function verificarCaixa() {
   var lojaCheck = pdvLoja;
   var hoje = new Date().toLocaleDateString('pt-BR');
   apiGet('Caixa', 'loja=' + lojaCheck).then(function(d) {
-    var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; }).pop();
+    var linha = (d.data || []).filter(function(c) { return c.Data === hoje && !c.Hora_Fechamento; })[0]; // vale sempre a 1ª abertura do dia
     var mk = caixaLocalObter(); // 21/10: sem servidor, vale o caixa aberto neste aparelho hoje
     if (!linha && d._cache && mk && mk.data === hoje && mk.loja === lojaCheck) linha = {Valor_Abertura: mk.valor};
     if (linha && linha.Funcionario_Abertura && linha.Funcionario_Abertura !== operador) {
@@ -1518,12 +1518,38 @@ function entrarCaixaAberto() {
   showToast('Entrou no caixa de ' + (LOJA_NOMES[sessaoLoja] || sessaoLoja));
   mostrarApp();
 }
+// 29/12/2026: antes de abrir, confere no servidor se a loja ESCOLHIDA já tem caixa aberto hoje.
+// Antes só conferia a loja do aparelho: um aparelho de outra loja (ex.: o notebook do Jax,
+// "pessoal") conseguia abrir um 2º caixa em Juquiá por cima do caixa da Marina.
+// Regra: 1 caixa aberto por loja por dia; vale o de quem abriu primeiro. O servidor
+// (handleAbrirCaixa) também recusa a 2ª abertura.
+var _abrindoCaixa = false;
 function abrirCaixaGate() {
+  if (_abrindoCaixa) return;
   if (caixaAbertoOutro && (sessaoLoja || pdvLoja) === caixaAbertoOutro.loja) { entrarCaixaAberto(); return; }
   var val = parseFloat(document.getElementById('cx-val').value || 0);
   if (isNaN(val) || val < 0) { showToast('Informe um valor válido', true); return; }
   if (!sessaoLoja) sessaoLoja = pdvLoja;
-  enviarParaSheets({ tipo: 'abrir_caixa', funcionario: operador, loja: sessaoLoja, valorAbertura: val });
+  var loja = sessaoLoja, hoje = new Date().toLocaleDateString('pt-BR');
+  _abrindoCaixa = true;
+  showToast('Conferindo o caixa da loja…');
+  apiGet('Caixa', 'loja=' + loja).catch(function() { return {data: [], _cache: true}; }).then(function(d) {
+    _abrindoCaixa = false;
+    var linha = d && !d._cache ? (d.data || []).filter(function(c) { return c.Data === hoje && c.Loja === loja && !c.Hora_Fechamento; })[0] : null;
+    if (linha) {
+      sessaoLoja = loja;
+      caixaAbertoOutro = {loja: loja, quem: linha.Funcionario_Abertura || '', hora: linha.Hora_Abertura || '', valor: linha.Valor_Abertura || 0};
+      if (linha.Funcionario_Abertura === operador) { entrarCaixaAberto(); return; }
+      mostrarAvisoCaixaAberto();
+      showToast('Esta loja já tem caixa aberto por ' + caixaAbertoOutro.quem + '. Entre nele ou escolha outra loja.', true);
+      return;
+    }
+    abrirCaixaConfirmado(loja, val);
+  });
+}
+function abrirCaixaConfirmado(loja, val) {
+  sessaoLoja = loja;
+  enviarParaSheets({ tipo: 'abrir_caixa', funcionario: operador, loja: loja, valorAbertura: val });
   localStorage.setItem('mayse_v3_caixaloja', sessaoLoja);
   caixaLocalSalvar({data: new Date().toLocaleDateString('pt-BR'), loja: sessaoLoja, operador: operador, valor: val});
   document.getElementById('caixa-screen').style.display = 'none';
