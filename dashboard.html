@@ -2286,11 +2286,11 @@ function renVisao(){
 var VITRINE=(function(){
 const semAc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const G={
-og:{n:'Orquídeas grandes',c:'Grandes',m:6,s:'orquídea grande',p:'orquídeas grandes',ok:x=>/^orquidea/.test(x)&&!/pequena|grapete|baby|mini/.test(x)},
-op:{n:'Orquídeas pequenas',c:'Pequenas',m:6,s:'orquídea pequena',p:'orquídeas pequenas',ok:x=>/^orquidea/.test(x)&&/pequena|grapete|baby|mini/.test(x)},
+og:{n:'Orquídeas grandes',c:'Grandes',m:6,s:'orquídea grande',p:'orquídeas grandes',ok:x=>/^orquidea/.test(x)&&/grande|media|azul|calateia/.test(x)},
+op:{n:'Orquídeas pequenas',c:'Pequenas',m:6,s:'orquídea pequena',p:'orquídeas pequenas',ok:x=>/^orquidea pequena/.test(x)},
 ant:{n:'Antúrios',c:'Antúrios',m:10,s:'antúrio',p:'antúrios',ok:x=>/^anturio/.test(x)},
 kal:{n:'Kalanchoês',c:'Kalanchoês',m:10,s:'kalanchoê',p:'kalanchoês',ok:x=>/^[ck]alanch/.test(x)&&!/mini|grande/.test(x)},
-ros:{n:'Mini rosas',c:'Mini rosas',m:6,s:'mini rosa',p:'mini rosas',ok:x=>/^mini rosa/.test(x)},
+ros:{n:'Mini rosas',c:'Mini rosas',m:6,s:'mini rosa',p:'mini rosas',ok:x=>/^mini rosa/.test(x)&&!/saquinho/.test(x)},
 vio:{n:'Violetas',c:'Violetas',m:6,s:'violeta',p:'violetas',ok:x=>/^violeta/.test(x)},
 jib:{n:'Jiboia pendurada',c:'Jiboia',m:1,s:'jiboia',p:'jiboias',ok:x=>/^jiboia/.test(x)&&!/mini/.test(x)},
 sam:{n:'Samambaia pendurada',c:'Samambaia',m:1,s:'samambaia',p:'samambaias',ok:x=>/^samambaia/.test(x)},
@@ -2403,7 +2403,7 @@ function lista(){
 function marca(){raiz.querySelectorAll('.vt-gr .r1').forEach(r=>{const on=r.closest('.vt-gr').dataset.g===sel;r.setAttribute('stroke',on?'#83AB33':'none');r.setAttribute('stroke-width',5)})}
 function esc(g){sel=sel===g?'':g;marca();lista()}
 function monta(el){raiz=el;primeira=true;
-  el.innerHTML='<div class="vt"><div class="vt-cn"></div><div class="vt-la"><p class="vt-res"></p><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Orquídea pequena, grapete e baby contam como pequenas; as demais, como grandes. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Plantas "sem flor" não entram.</p></div></div>';
+  el.innerHTML='<div class="vt"><div class="vt-cn"></div><div class="vt-la"><p class="vt-res"></p><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Nas orquídeas pequenas conta só a "Orquídea Pequena"; nas grandes contam grande, média, azul e calatéia; grapete e baby não entram. Mini rosa não conta a de saquinho. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Plantas "sem flor" não entram.</p></div></div>';
   el.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const k=b.dataset.k;esc(k);const n=el.querySelector(`[data-k="${k}"]`);if(n)n.focus({preventScroll:true});return}const g=ev.target.closest('.vt-gr');if(g)esc(g.dataset.g)};
   el.onkeydown=ev=>{const g=ev.target.closest('.vt-gr');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();esc(g.dataset.g)}};
   if(document.fonts)document.fonts.ready.then(medir);if(window.ResizeObserver)new ResizeObserver(medir).observe(el);}
