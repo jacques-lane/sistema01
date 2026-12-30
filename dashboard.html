@@ -568,6 +568,14 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
         <div id="catv-box"><div class="empty">Carregue os dados</div></div>
         <div style="font-size:11px;color:var(--light);margin-top:8px;">Respeita loja e período. Clique na categoria para ver os produtos. <b>Faturamento</b> = quantidade × preço de cada item, antes de desconto no total. <b>Vendas</b> = em quantas vendas a categoria apareceu (uma venda pode ter várias). A categoria vem do cadastro no Estoque; se o nome vendido não está lá, vale a palavra do nome (ex.: "buquê", "orquídea", "vaso"). Chocolate dentro de um buquê conta como buquê. O que não deu para saber fica em "Sem categoria".</div>
       </div>
+      <!-- 30/12/2026: evolução mensal das categorias (pedido do Jax) -->
+      <div class="cc" style="margin-bottom:20px;">
+        <div class="ch"><div><div class="ct">📈 Categorias mês a mês</div><div class="csb" id="cevo-sub">—</div></div></div>
+        <div class="fctl"><span class="fctl-lb">Ver</span><button class="fchip on" data-evc="p" onclick="setEvo('cat','p',this)">% do faturamento</button><button class="fchip" data-evc="r" onclick="setEvo('cat','r',this)">Faturamento</button><button class="fchip" data-evc="q" onclick="setEvo('cat','q',this)">Unidades</button></div>
+        <div id="cevo-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;"></div>
+        <div id="cevo-box"></div><div id="cevo-tab" style="margin-top:14px;"></div>
+        <div style="font-size:11px;color:var(--light);margin-top:8px;">Mostra todos os meses, das lojas escolhidas no topo (não segue o período). Clique numa categoria para mostrar ou esconder a linha. <b>%</b> = faturamento da categoria ÷ faturamento de todos os itens do mês. <b>Variação</b> = último mês contra o anterior, em pontos percentuais (p.p.) no %, e em % nos outros. Vendas sem item detalhado ficam fora.</div>
+      </div>
       <div class="cc">
         <div class="ch"><div><div class="ct">Tabela analítica</div><div class="csb">Para exportação e conciliação</div></div><button class="btn-l" onclick="abMEnt()">+ Novo recebimento</button></div>
         <div class="fil-bar">
@@ -595,6 +603,19 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
       <div class="g2" style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">Por tipo</div></div></div><div class="bc" id="ch-st"></div></div>
         <div class="cc"><div class="ch"><div><div class="ct">Por loja</div></div></div><div class="bc" id="ch-sl"></div></div>
+      </div>
+      <!-- 30/12/2026: evolução das saídas (pedido do Jax) -->
+      <div class="cc" style="margin-bottom:20px;">
+        <div class="ch"><div><div class="ct">📈 Evolução das saídas</div><div class="csb" id="sevo-sub">—</div></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <select id="sevo-tp" aria-label="Tipo de gasto" onchange="mudaSevo('tp')" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:12px;outline:none;background:var(--branco);max-width:100%;"></select>
+          <select id="sevo-cat" aria-label="Categoria" onchange="mudaSevo('cat')" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:12px;outline:none;background:var(--branco);max-width:100%;"></select>
+          <select id="sevo-sc" aria-label="Subcategoria" onchange="mudaSevo('sc')" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:12px;outline:none;background:var(--branco);max-width:100%;"></select>
+          <button class="fchip" id="sevo-lim" onclick="limpaSevo()" style="display:none;">Limpar filtros</button></div>
+        <div class="fctl"><span class="fctl-lb">Separar por</span><button class="fchip" data-evs="tp" onclick="setEvo('sai','tp',this)">Tipo</button><button class="fchip on" data-evs="cat" onclick="setEvo('sai','cat',this)">Categoria</button><button class="fchip" data-evs="sc" onclick="setEvo('sai','sc',this)">Subcategoria</button><span class="fctl-lb">Meses</span><button class="fchip on" data-evf="0" onclick="setEvo('fut','0',this)">Até este mês</button><button class="fchip" data-evf="1" onclick="setEvo('fut','1',this)">Com os próximos</button><span class="fctl-lb">Contar pela</span><button class="fchip on" data-evd="d" onclick="setEvo('dt','d',this)">Data da compra</button><button class="fchip" data-evd="v" onclick="setEvo('dt','v',this)">Data do vencimento</button></div>
+        <div class="cleg" id="sevo-leg" style="margin:10px 0 8px;"></div>
+        <div id="sevo-box"></div>
+        <div style="font-size:11px;color:var(--light);margin-top:8px;">Mostra todos os meses, das lojas escolhidas no topo (não segue o período nem os botões da tabela), com contas pagas e a pagar. <b>Data da compra</b>: mesma regra dos cards desta tela (compra parcelada entra no mês em que foi feita; conta sem data de compra entra no vencimento). <b>Data do vencimento</b>: cada parcela no mês em que vence, como no DRE de caixa. <b>Com os próximos</b> inclui o que já está lançado para os meses seguintes.</div>
       </div>
       <div class="cc">
         <div class="ch"><div><div class="ct">Tabela de saídas</div></div>
@@ -703,6 +724,13 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
       <div class="cc" style="margin-bottom:20px;">
         <div class="ch ch-tgl" onclick="toggleCC(this,event)"><div><div class="ct">🥀 Perdas no período</div><div class="csb">Aba Perdas · respeita loja e período · <b>Custo perdido</b> = qtd × preço de custo (o que pagamos e foi para o lixo) · <b>Deixou de vender</b> = qtd × preço de venda · <b>Lucro que deixou de ganhar</b> = diferença entre os dois. A partir de 06/12/2026 o preço é gravado na hora da perda; perdas anteriores usam o preço atual do estoque (marcadas com *). "Pró-labore" e "Uso interno" aparecem separados do total de perdas.</div></div><span class="cc-tgl">▾</span></div>
         <div class="cc-body"><div id="perdas-box"><div class="empty">Carregando…</div></div></div>
+      </div>
+      <!-- 30/12/2026: evolução das perdas (pedido do Jax) -->
+      <div class="cc" style="margin-bottom:20px;">
+        <div class="ch"><div><div class="ct">📉 Evolução das perdas</div><div class="csb" id="pevo-sub">—</div></div><div class="cleg" id="pevo-leg"></div></div>
+        <div class="fctl"><span class="fctl-lb">Ver</span><button class="fchip on" data-evp="c" onclick="setEvo('per','c',this)">Custo perdido</button><button class="fchip" data-evp="v" onclick="setEvo('per','v',this)">Deixou de vender</button><button class="fchip" data-evp="q" onclick="setEvo('per','q',this)">Unidades</button><button class="fchip" data-evp="p" onclick="setEvo('per','p',this)">% do faturamento</button><span class="fctl-lb">Por</span><button class="fchip on" data-evg="mes" onclick="setEvo('perg','mes',this)">Mês</button><button class="fchip" data-evg="sem" onclick="setEvo('perg','sem',this)">Semana</button></div>
+        <div id="pevo-box"><div class="empty">Carregando…</div></div>
+        <div style="font-size:11px;color:var(--light);margin-top:8px;">Mostra desde o primeiro registro, em 17/10/2026, das lojas escolhidas no topo (não segue o período). Mesma conta do card de cima: "Pró-labore" e "Uso interno" ficam fora, e perda sem preço gravado usa o preço atual do estoque ("Rosa vermelha" e "Rosa unitária" antigas usam o de "Rosas vermelhas"). <b>% do faturamento</b> = custo perdido ÷ vendas do mesmo mês ou semana. Semana = de segunda a domingo.</div>
       </div>
       <div class="g2" style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">% por fornecedor</div><div class="csb">Participação nas vendas</div></div></div>
@@ -3484,10 +3512,10 @@ function catDeVenda(raw,catMap){
 }
 var _catvAb={};
 function togCatv(k){_catvAb[k]=!_catvAb[k];renCatv();}
-function calcCatv(){
+function calcCatv(lista){ // lista = vendas já filtradas; sem ela usa loja e período do topo
   var pn=_pendentesNovos;_pendentesNovos={}; // só consulta: não manda nada para o De-Para
   var cm=buildCategoriaMap(),R={},tot=0,q=0,semP={n:0,t:0},nv=0;
-  vendasValidas(gDL(D.vendas)).filter(function(v){return lSlug(v.Loja||'')!=='pessoal';}).forEach(function(v){
+  (lista||vendasValidas(gDL(D.vendas))).filter(function(v){return lSlug(v.Loja||'')!=='pessoal';}).forEach(function(v){
     nv++;var it=parseItensVenda(v),vis={};
     if(!it.some(function(x){return x.preco!==null;})){semP.n++;semP.t+=parseFloat(v.Total||0)||0;}
     it.forEach(function(x){if(x.preco===null)return;
@@ -3513,6 +3541,7 @@ function renCatv(){
 }
 function renEntradas(){
   renCatv();
+  try{renCatEvo();}catch(e){console.error('[categorias evo]',e);}
   var vnd=gDL(D.vendas);
   var fat=vnd.reduce(function(s,v){return s+parseFloat(v.Total||0);},0),qtd=vnd.length;
   sEl('ent-count',qtd);
@@ -3868,6 +3897,7 @@ async function salvarDeParaRow(rid){
 var _saiL=[];
 var _saiSaldo=0;
 function renSai(){
+  try{renSaiEvo();}catch(e){console.error('[saidas evo]',e);}
   var fus=gDL(pagtosFundidos());
   var gst=fus.filter(function(r){return r.Tipo==='Gasto';}),cmp=fus.filter(function(r){return r.Tipo==='Compra';}),pag=fus.filter(function(r){return r.Tipo!=='Gasto'&&r.Tipo!=='Compra';});
   var tg=gst.reduce(function(s,g){return s+parseFloat(g.Valor||0);},0),tc=cmp.reduce(function(s,c){return s+parseFloat(c.Valor||0);},0),tp=pag.reduce(function(s,p){return s+parseFloat(p.Valor||0);},0),tap=pag.filter(function(p){return(p.Status||'').toLowerCase()!=='pago';}).reduce(function(s,p){return s+parseFloat(p.Valor||0);},0);
@@ -4722,15 +4752,104 @@ function renEvEst(){
       scales:{x:{stacked:bar,grid:{display:false},ticks:{font:{size:10},maxTicksLimit:12,color:'#999'}},y:{stacked:bar,beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},color:'#999',callback:function(v){return evEst.v==='u'?v.toLocaleString('pt-BR'):'R$'+(v/1000).toFixed(0)+'k';}},border:{display:false}}}}});
 }
 function carregarPerdas(){PERDAS=[];return apiGetSeguro('Perdas').then(function(r){PERDAS=(r&&r.ok)?r.data:[];renPerdas();});}
+function valPerda(r,est){ // regra única: preço gravado na perda; sem ele, o preço atual do estoque
+  var num=function(v){return parseFloat(String(v==null?'':v).replace(',','.'))||0;};
+  var q=num(r.Quantidade),pc=num(r.Preco_Custo),pv=num(r.Preco_Venda),e=null;
+  if(!pc&&!pv){var l=lSlug(r.Loja||'')+'|',np=String(r.Produto||'');e=est[l+np]||(/^rosa (vermelha|unit[aá]ria)$/i.test(np.trim())?est[l+'Rosas vermelhas']:null);if(e){pc=num(e.Preco_Custo);pv=num(e.Preco_Venda);}}
+  return{q:q,c:r.Custo_Total!==undefined&&r.Custo_Total!==''?num(r.Custo_Total):q*pc,v:r.Venda_Total!==undefined&&r.Venda_Total!==''?num(r.Venda_Total):q*pv,est:!!e};
+}
+/* ── 30/12/2026: EVOLUÇÃO de categorias, perdas e saídas ── (regras no rodapé de cada card) */
+var evo={cat:'p',per:'c',perg:'mes',sai:'cat',fut:'0',dt:'d'},cEvo={},evoOff=null,EVOCOR={juquia:'#C97A1A',cambuci:'#3B5BC9',pessoal:'#9c56b8',viveiro:'#83AB33'};
+function setEvo(k,v,b){evo[k]=v;var at={cat:'evc',per:'evp',perg:'evg',sai:'evs',fut:'evf',dt:'evd'}[k];document.querySelectorAll('.fchip[data-'+at+']').forEach(function(x){x.classList.toggle('on',x===b);});if(k==='cat')renCatEvo();else if(k==='sai'||k==='fut'||k==='dt')renSaiEvo();else renPerEvo();}
+function mk(d){return d.getFullYear()*12+d.getMonth();}
+function mkN(k){return MESES_CURTOS[k%12]+'/'+String(Math.floor(k/12)).slice(2);}
+function evoP(x){return x===null||x===undefined?'—':(Math.round(x*10)/10).toLocaleString('pt-BR')+'%';}
+function evoVar(a,b,pp){ // a = anterior, b = último
+  if(a===null||b===null||a===undefined||b===undefined||(!pp&&!a))return'—';
+  var d=pp?b-a:(b/a-1)*100;d=Math.round(d*10)/10;return(d>0?'▲ +':d<0?'▼ ':'')+d.toLocaleString('pt-BR')+(pp?' p.p.':'%');}
+function evoGraf(id,box,tipo,labels,ds,fmtV,opt){
+  if(cEvo[id]){cEvo[id].destroy();delete cEvo[id];}
+  opt=opt||{};box.innerHTML='<div style="position:relative;height:'+(opt.h||270)+'px;"><canvas id="c-'+id+'" role="img" aria-label="'+(opt.alt||'')+'"></canvas></div>';
+  var bar=tipo==='bar',tk={font:{size:10},color:'#999'};
+  cEvo[id]=new Chart(document.getElementById('c-'+id).getContext('2d'),{type:tipo,data:{labels:labels,datasets:ds.map(function(x){return{label:x.n,data:x.d,borderColor:x.c,backgroundColor:x.c,borderWidth:bar?0:2.5,borderRadius:bar?3:0,maxBarThickness:64,pointRadius:4,tension:.15,spanGaps:true};})},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{itemSort:function(a,b){return(b.raw||0)-(a.raw||0);},filter:function(t){return!bar||!!t.raw;},callbacks:{label:function(t){return' '+t.dataset.label+': '+fmtV(t.raw||0)+(opt.extra?opt.extra(t):'');},footer:function(l){return bar&&ds.length>1&&!opt.semTotal?'Total: '+fmtV(ds.reduce(function(s,x){return s+(x.d[l[0].dataIndex]||0);},0)):'';}}}},
+      scales:{x:{stacked:bar&&!opt.lado,grid:{display:false},ticks:tk},y:{stacked:bar&&!opt.lado,beginAtZero:true,grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10},color:'#999',maxTicksLimit:7,callback:function(v){return opt.eixo?opt.eixo(v):fmtV(v);}},border:{display:false}}}}});
+}
+var evoRS=function(v){return Math.abs(v)>=1000?'R$ '+(v/1000).toLocaleString('pt-BR')+' mil':'R$ '+v.toLocaleString('pt-BR');};
+/* categorias */
+var CEVOCOR={flo:'#7E57C2',ass:'#00897B'};
+function renCatEvo(){
+  var box=document.getElementById('cevo-box');if(!box)return;
+  var por={};vendasValidas(gLojaOnly(D.vendas)).forEach(function(v){var d=parsePtD(v.Data);if(d)(por[mk(d)]=por[mk(d)]||[]).push(v);});
+  var ms=Object.keys(por).map(Number).sort(function(a,b){return a-b;}),R={};ms.forEach(function(k){R[k]=calcCatv(por[k]);});ms=ms.filter(function(k){return R[k].tot>0;});
+  var cats=CATV.map(function(x){return{k:x[0],n:x[1],c:CEVOCOR[x[0]]||x[2],t:ms.reduce(function(s,k){return s+((R[k].R[x[0]]||{}).r||0);},0)};}).filter(function(x){return x.t>0;}).sort(function(a,b){return b.t-a.t;});
+  if(!cats.length){box.innerHTML='<div class="empty">Sem vendas com itens nas lojas escolhidas</div>';document.getElementById('cevo-cats').innerHTML=document.getElementById('cevo-tab').innerHTML='';sEl('cevo-sub','—');return;}
+  if(!evoOff){evoOff={};cats.forEach(function(x,i){evoOff[x.k]=i>=5;});}
+  var pp=evo.cat==='p',V=function(k,c){var o=R[k].R[c];return pp?(o?o.r/R[k].tot*100:0):evo.cat==='r'?(o?o.r:0):(o?o.q:0);},F=pp?evoP:evo.cat==='r'?fmt:function(v){return fmtQtd(v)+' un';};
+  var u=ms[ms.length-1],a=ms[ms.length-2],parc=u===mk(new Date());
+  document.getElementById('cevo-cats').innerHTML=cats.map(function(x){var on=!evoOff[x.k];return'<button class="fchip" aria-pressed="'+on+'" onclick="evoOff[\''+x.k+'\']=!evoOff[\''+x.k+'\'];renCatEvo()" style="'+(on?'border-color:'+x.c+';color:var(--dark);':'opacity:.5;')+'"><span class="cld" style="display:inline-block;margin-right:5px;background:'+(on?x.c:'#bbb')+'"></span>'+esc(x.n)+'</button>';}).join('');
+  evoGraf('cevo',box,'line',ms.map(function(k){return mkN(k)+(k===u&&parc?' (até hoje)':'');}),cats.filter(function(x){return!evoOff[x.k];}).map(function(x){return{n:x.n,c:x.c,d:ms.map(function(k){return Math.round(V(k,x.k)*100)/100;})};}),F,{h:300,alt:'Evolução mensal das categorias de produto',eixo:pp?function(v){return v+'%';}:evo.cat==='r'?evoRS:null});
+  if(a!==undefined){var mv=cats.map(function(x){return{n:x.n,d:V(u,x.k)-V(a,x.k)};}).sort(function(p,q){return q.d-p.d;}),D2=function(d){return pp?(Math.round(Math.abs(d)*10)/10).toLocaleString('pt-BR')+' p.p.':F(Math.abs(d));},t=[];
+    if(mv[0].d>0)t.push('Mais subiu: '+mv[0].n+' (+'+D2(mv[0].d)+')');var z=mv[mv.length-1];if(z.d<0)t.push('mais caiu: '+z.n+' (−'+D2(z.d)+')');sEl('cevo-sub',mkN(u)+(parc?' até hoje':'')+' contra '+mkN(a)+' · '+t.join(' · '));}else sEl('cevo-sub','—');
+  var R1='text-align:right;';
+  document.getElementById('cevo-tab').innerHTML='<div class="tw"><table class="dt dt-compact" id="tb-cevo"><thead><tr><th>Categoria</th>'+ms.map(function(k){return'<th style="'+R1+'">'+mkN(k)+(k===u&&parc?'*':'')+'</th>';}).join('')+'<th style="'+R1+'">Variação</th></tr></thead><tbody>'+cats.map(function(x){
+    var va=a===undefined?null:V(a,x.k),vu=V(u,x.k),tx=a===undefined?'—':evoVar(va,vu,pp),nv=va===null?0:pp?vu-va:(va?vu/va-1:0);
+    return'<tr><td style="font-weight:600;white-space:nowrap;"><span class="cld" style="display:inline-block;margin-right:6px;background:'+x.c+'"></span>'+esc(x.n)+'</td>'+ms.map(function(k){var v=V(k,x.k);return'<td data-v="'+v+'" style="'+R1+(pp?'background:rgba(131,171,51,'+Math.min(.5,v/100).toFixed(2)+');':'')+'">'+(v?F(v):'—')+'</td>';}).join('')+'<td data-v="'+nv+'" style="'+R1+'white-space:nowrap;color:'+(nv>0?'var(--vf)':nv<0?'var(--red)':'var(--light)')+'">'+tx+'</td></tr>';}).join('')+'</tbody></table></div>'+(parc?'<div style="font-size:11px;color:var(--light);margin-top:4px;">* mês em andamento, até hoje</div>':'');
+}
+/* perdas */
+function renPerEvo(){
+  var box=document.getElementById('pevo-box');if(!box)return;
+  var est={};(D.estoque||[]).forEach(function(p){est[lSlug(p.Loja||'')+'|'+String(p.Nome||'')]=p;});
+  var sem=evo.perg==='sem',K=function(d){if(!sem)return mk(d);var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return Math.round(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/6048e5*7)/7;};
+  var semP=0,M={},L={},fat={},min=null,h=new Date(),kh=K(h);
+  gLojaOnly(PERDAS||[]).forEach(function(r){if(/pr[oó]-labore|uso interno/i.test(String(r.Motivo||'')))return;var d=parsePtD(r.Data);if(!d)return;var k=K(d),l=lSlug(r.Loja||''),o=(M[k]=M[k]||{}),x=(o[l]=o[l]||{q:0,c:0,v:0}),z=valPerda(r,est);if(!z.c&&!z.v)semP+=z.q;x.q+=z.q;x.c+=z.c;x.v+=z.v;L[l]=1;if(min===null||k<min)min=k;});
+  document.getElementById('pevo-leg').innerHTML='';
+  if(min===null){if(cEvo.pevo){cEvo.pevo.destroy();delete cEvo.pevo;}box.innerHTML='<div class="empty">Nenhuma perda registrada nas lojas escolhidas</div>';sEl('pevo-sub','—');return;}
+  vendasValidas(gLojaOnly(D.vendas)).forEach(function(v){var d=parsePtD(v.Data);if(!d)return;var k=K(d),l=lSlug(v.Loja||'');(fat[k]=fat[k]||{})[l]=((fat[k]||{})[l]||0)+(parseFloat(v.Total||0)||0);});
+  var ks=[];for(var k=min;k<=kh+1e-6;k+=1)ks.push(k);
+  // semanas: chave contínua em semanas inteiras a partir da 1ª
+  var acha=function(o,k){if(o[k]!==undefined)return o[k];for(var c in o)if(Math.abs(+c-k)<.01)return o[c];return{};};
+  var lj=Object.keys(L).sort(),pct=evo.per==='p',val=function(k,l){var x=acha(M,k)[l];if(pct){var f=acha(fat,k)[l];return f?(x?x.c:0)/f*100:0;}return x?x[evo.per]:0;};
+  var tot=function(k){if(pct){var c=0,f=0;lj.forEach(function(l){c+=(acha(M,k)[l]||{c:0}).c;f+=acha(fat,k)[l]||0;});return f?c/f*100:0;}return lj.reduce(function(s,l){return s+val(k,l);},0);};
+  var F=pct?evoP:evo.per==='q'?function(v){return Math.round(v).toLocaleString('pt-BR')+' un';}:fmt;
+  var N=function(k){if(!sem)return mkN(k)+(k===kh?' (até hoje)':'');var d=new Date(Math.round(k*7)*864e5);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};
+  document.getElementById('pevo-leg').innerHTML=lj.map(function(l){return'<div class="cli"><span class="cld" style="background:'+EVOCOR[l]+'"></span>'+esc(LNOMES[l]||l)+'</div>';}).join('');
+  evoGraf('pevo',box,'bar',ks.map(N),lj.map(function(l){return{n:LNOMES[l]||l,c:EVOCOR[l]||'#888',d:ks.map(function(k){return Math.round(val(k,l)*100)/100;})};}),F,{h:240,lado:pct,semTotal:pct,alt:'Evolução das perdas',eixo:pct?function(v){return v.toLocaleString('pt-BR')+'%';}:evo.per==='q'?null:evoRS});
+  var n=ks.length;sEl('pevo-sub',(semP?semP+' un sem preço cadastrado contam R$ 0 · ':'')+(sem?'Semana de ':'')+N(ks[n-1])+': '+F(tot(ks[n-1]))+(n>1?' · '+(sem?'semana de ':'')+N(ks[n-2])+': '+F(tot(ks[n-2])):''));
+}
+/* saídas */
+var sevoF={tp:'',cat:'',sc:''};
+function sevoLinhas(){return gLojaOnly(pagtosFundidos()).map(function(p){var d=(evo.dt==='d'&&parsePtD(p.Data))||parsePtD(p.Vencimento);return{d:d,tp:p.Tipo==='Gasto'?'Gasto':p.Tipo==='Compra'?'Compra':'Pagamento',cat:String(p.Categoria||'').trim()||'Sem categoria',sc:String(p.Subcategoria||'').trim()||'Sem subcategoria',v:parseFloat(p.Valor||0)||0,pg:String(p.Status||'').toLowerCase()==='pago'};}).filter(function(x){return x.d;});}
+function mudaSevo(k){sevoF[k]=document.getElementById('sevo-'+k).value;if(k==='cat')sevoF.sc='';renSaiEvo();}
+function limpaSevo(){sevoF={tp:'',cat:'',sc:''};renSaiEvo();}
+function renSaiEvo(){
+  var box=document.getElementById('sevo-box');if(!box)return;
+  var T=sevoLinhas(),sel=function(k,rot,l){var o={};l.forEach(function(x){o[x[k]]=(o[x[k]]||0)+x.v;});if(sevoF[k]&&o[sevoF[k]]===undefined)sevoF[k]='';
+    document.getElementById('sevo-'+k).innerHTML='<option value="">'+rot+'</option>'+Object.keys(o).sort(function(a,b){return a.localeCompare(b,'pt-BR');}).map(function(x){return'<option value="'+esc(x)+'"'+(x===sevoF[k]?' selected':'')+'>'+esc(x)+'</option>';}).join('');};
+  sel('tp','Todos os tipos',T);var A=T.filter(function(x){return!sevoF.tp||x.tp===sevoF.tp;});
+  sel('cat','Todas as categorias',A);A=A.filter(function(x){return!sevoF.cat||x.cat===sevoF.cat;});
+  sel('sc','Todas as subcategorias',A);A=A.filter(function(x){return!sevoF.sc||x.sc===sevoF.sc;});
+  document.getElementById('sevo-lim').style.display=sevoF.tp||sevoF.cat||sevoF.sc?'':'none';
+  var kh=mk(new Date()),G={},M={};A=A.filter(function(x){return evo.fut==='1'||mk(x.d)<=kh;});
+  if(!A.length){if(cEvo.sevo){cEvo.sevo.destroy();delete cEvo.sevo;}box.innerHTML='<div class="empty">Nenhuma saída com esses filtros</div>';document.getElementById('sevo-leg').innerHTML='';sEl('sevo-sub','—');return;}
+  A.forEach(function(x){var g=x[evo.sai],k=mk(x.d);G[g]=(G[g]||0)+x.v;var o=(M[k]=M[k]||{g:{},t:0,ab:0});o.g[g]=(o.g[g]||0)+x.v;o.t+=x.v;if(!x.pg)o.ab+=x.v;});
+  var ks=Object.keys(M).map(Number),ini=Math.min.apply(null,ks),fim=Math.max(Math.max.apply(null,ks),kh);ks=[];for(var k=ini;k<=fim;k++)ks.push(k);
+  var gs=Object.keys(G).sort(function(a,b){return G[b]-G[a];}),top=gs.length>8?gs.slice(0,7):gs,PAL=['#3B5BC9','#C97A1A','#9c56b8','#2E8B57','#C0516F','#0E8C9B','#8d6e63','#83AB33'];
+  var ds=top.map(function(g,i){return{n:g,c:PAL[i],d:ks.map(function(k){return Math.round((M[k]&&M[k].g[g]||0)*100)/100;})};});
+  if(gs.length>8)ds.push({n:'Outras ('+(gs.length-7)+')',c:'#b0b0b0',d:ks.map(function(k){return Math.round(gs.slice(7).reduce(function(s,g){return s+(M[k]&&M[k].g[g]||0);},0)*100)/100;})});
+  document.getElementById('sevo-leg').innerHTML=ds.map(function(x){return'<div class="cli"><span class="cld" style="background:'+x.c+'"></span>'+esc(x.n)+'</div>';}).join('');
+  evoGraf('sevo',box,'bar',ks.map(function(k){return mkN(k)+(k===kh?' (atual)':'');}),ds,fmt,{h:290,alt:'Evolução mensal das saídas',eixo:evoRS,extra:function(t){var o=M[ks[t.dataIndex]];return o&&o.t&&ds.length>1?' ('+Math.round((t.raw||0)/o.t*100)+'%)':'';}});
+  var t=function(k){return M[k]?M[k].t:0;},an=ks.filter(function(k){return k<kh;}).slice(-3),me=an.reduce(function(s,k){return s+t(k);},0)/(an.length||1);
+  sEl('sevo-sub',mkN(kh)+': '+fmt(t(kh))+(M[kh]&&M[kh].ab?' ('+fmt(M[kh].ab)+' a pagar)':'')+(an.length?' · '+mkN(kh-1)+': '+fmt(t(kh-1))+' · média dos '+(an.length>1?an.length+' meses anteriores':'mês anterior')+': '+fmt(me):''));
+}
 function renPerdas(){
+  try{renPerEvo();}catch(e){console.error('[perdas evo]',e);}
   var el=document.getElementById('perdas-box');if(!el)return;
   var num=function(v){return parseFloat(String(v==null?'':v).replace(',','.'))||0;};
   var est={};(D.estoque||[]).forEach(function(p){est[lSlug(p.Loja||'')+'|'+String(p.Nome||'')]=p;});
   var T={q:0,c:0,v:0,est:0},porMot={},porProd={},usoInterno={q:0,c:0};
   gDL(PERDAS||[]).forEach(function(r){
-    var q=num(r.Quantidade),pc=num(r.Preco_Custo),pv=num(r.Preco_Venda),estimado=false;
-    if(!pc&&!pv){var e=est[lSlug(r.Loja||'')+'|'+String(r.Produto||'')];if(e){pc=num(e.Preco_Custo);pv=num(e.Preco_Venda);estimado=true;}}
-    var c=r.Custo_Total!==undefined&&r.Custo_Total!==''?num(r.Custo_Total):q*pc,v=r.Venda_Total!==undefined&&r.Venda_Total!==''?num(r.Venda_Total):q*pv;
+    var vp=valPerda(r,est),q=vp.q,c=vp.c,v=vp.v,estimado=vp.est;
     var mot=String(r.Motivo||'Perda');
     if(/pr[oó]-labore|uso interno/i.test(mot)){usoInterno.q+=q;usoInterno.c+=c;return;}
     T.q+=q;T.c+=c;T.v+=v;if(estimado)T.est++;
