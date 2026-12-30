@@ -305,6 +305,13 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
 .vt-g b{font-weight:600}.vt-q{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.vt-q i{font-style:normal;font-weight:400;font-size:13px;color:#5d6757}.vt-s{font-size:13px;width:80px;text-align:right;color:#5d6757}.vt-f .vt-q,.vt-f .vt-s{color:#a84c00}.vt-f .vt-s{font-weight:600}
 .vt-pr{padding:0 0 10px;font-size:13px;color:#5d6757}.vt-pr div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
 .vt-rg{font-size:12.5px;line-height:1.5;color:#5d6757;margin:12px 0 0;border-top:1px solid #dfe3d8;padding-top:10px}
+/* ---- Flores de corte ---- */
+.ct-gr{flex:1.7 1 440px;min-width:0;max-width:780px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:5px;background:#5b3f28;border-radius:16px;padding:10px}
+.ct-cx{min-width:0;display:flex;flex-direction:column}.ct-l{grid-column:span 3}.ct-cx svg,.ct-cx canvas{display:block;width:100%;height:auto}
+.ct-et{flex:1;position:relative;background:#c69468 var(--aba,none) center/cover;box-shadow:0 -3px 6px #0005;padding:6px 8px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:1px;line-height:1.2;color:#2a1c0b}.ct-et b{font-size:12.5px;font-weight:600;overflow-wrap:break-word}.ct-et span{font-size:20px;font-weight:700;color:#12340D;font-variant-numeric:tabular-nums}.ct-et i{font-style:normal;font-weight:400;font-size:13px;color:#4a3820}.ct-et .ct-f{color:#7c1d00}
+@media(max-width:560px){.ct-gr{flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}}
+.ct-bt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.ct-bt button{font:inherit;font-size:13.5px;font-weight:600;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #c9d0be;background:#fff;color:#12340D;cursor:pointer}.ct-bt button:hover{background:#f5f7ef}.ct-bt button:focus-visible{outline:3px solid #83AB33;outline-offset:1px}
+.ct-li{list-style:none;margin:0;padding:0;font-size:14px}.ct-li li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #dfe3d8}.ct-li b{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -404,6 +411,7 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
         <div id="ads-graf"><div class="empty">Carregando…</div></div><div id="ads-nota" style="font-size:11px;color:var(--light);margin-top:4px;"></div>
       </div>
       <div class="cc" style="margin-bottom:20px;"><div class="ch"><div><div class="ct">🌿 Vitrine de Juquiá</div><div class="csb">Estoque de agora, sempre de Juquiá, mesmo com outra loja no filtro · toque numa planta para ver os produtos</div></div></div><div id="ch-vitrine"><div class="empty">Carregue os dados</div></div></div>
+      <div class="cc" style="margin-bottom:20px;"><div class="ch"><div><div class="ct">💐 Flores de corte de Juquiá</div><div class="csb">Estoque de agora em hastes, sempre de Juquiá · o ideal é o alerta mínimo do produto</div></div></div><div id="ch-corte"><div class="empty">Carregue os dados</div></div></div>
       <div style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">🕐 Horários de pico</div><div class="csb">8h–19h · fora agrupadas nas extremidades</div></div></div><div class="bc" id="ch-pico"><div class="empty">Carregue os dados</div></div></div>
       </div>
@@ -2277,7 +2285,7 @@ function renVisao(){
   chips('kv-vnd-sp',function(id){return vendasValidas(doLj(vnd,id)).length;});
   chips('kv-tkt-sp',function(id){var v=doLj(vnd,id),q=vendasValidas(v).length;return q?fmt(somaV(v,'Total')/q):'—';});
   chips('kv-ap-sp',function(id){return fmt(somaV(doLj(apP,id),'Valor'));});
-  renChFat();renChPico(vnd,'ch-pico');renTimeline(ap);renVitrine();renTimelineHoje();
+  renChFat();renChPico(vnd,'ch-pico');renTimeline(ap);renVitrine();renCorte();renTimelineHoje();
   renResumoProjetos();
 }
 
@@ -2415,6 +2423,71 @@ function render(el,itens){
 }
 return {render:render};
 })();
+/* ---- FLORES DE CORTE DE JUQUIÁ (30/12/2026): caixas vistas de cima, 1 flor desenhada = 1 haste ----
+   Entram os produtos de Juquiá da categoria "Flor de Corte" com Alerta_Minimo maior que zero; o ideal é o próprio Alerta_Minimo. */
+var CORTE=(function(){
+const N=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=s=>()=>{s=Math.imul(s^s>>>15,s|1);s^=s+Math.imul(s^s>>>7,s|61);return((s^s>>>14)>>>0)/4294967296};
+const f1=x=>x.toFixed(1),pet=(n,d,rx,ry,c,o)=>{let s='';for(let i=0;i<n;i++)s+=`<ellipse cy="${-d}" rx="${rx}" ry="${ry}" fill="${Array.isArray(c)?c[i%c.length]:c}" transform="rotate(${f1(i*360/n+(o||0))})"/>`;return s};
+/* cada desenho cabe num círculo de raio 20 */
+const folhas='<path d="M-19 6Q-10-4 0 0Q-6 12-19 6ZM18 9Q8-3 0 0Q6 14 18 9ZM4-20Q-6-10 0 0Q10-8 4-20Z" fill="#3c6f35"/>';
+const rosa=(a,b,c,d)=>()=>folhas+`<circle r="16.5" fill="${b}"/>`+pet(5,9.5,8.6,7.6,[a,b],10)+`<circle r="11" fill="${b}"/>`+pet(5,5.8,6.4,5.4,[a,c],44)+`<circle r="6.3" fill="${b}"/><path d="M-4.6 1.4A4.8 4.8 0 0 1 3.6-3.2M4.6-.6A4.4 4.4 0 0 1-2.6 3.6M-1.8-.8A2 2 0 1 1 .6 1.9" fill="none" stroke="${d}" stroke-width="1.5" stroke-linecap="round"/>`+`<path d="M-13.5-6A15 15 0 0 1-3-14.6M14-4.5A15 15 0 0 1 9.5 11.4M-8 12.6A15 15 0 0 1-14.6 3" fill="none" stroke="${d}" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`;
+const girassol=()=>pet(8,15,5,8,'#4c7f35',12)+pet(17,13,3.4,8.2,['#f6b613','#ffcf33'])+pet(13,10.5,3.1,6.6,'#ffd84d',9)+'<circle r="8.6" fill="#4a2a12"/><circle r="5.4" fill="#6b3d1a"/><circle r="2.4" fill="#33200f"/>';
+const lirio=v=>{const c=v%2?['#f4a9c4','#e98aad','#c9527f']:['#fffaf2','#f1e7d8','#dcb9a0'],p='M0 0C7-5 7-14 0-20C-7-14-7-5 0 0Z';let s='<path d="M-20 10Q-8 0 0 0Q-4 12-20 10ZM20 8Q8-2 0 0Q8 12 20 8Z" fill="#47803a"/>';for(let i=0;i<6;i++)s+=`<g transform="rotate(${i*60+(i%2?0:0)})"><path d="${p}" fill="${c[i%2]}"/><path d="M0-2V-15" stroke="${c[2]}" stroke-width="1.3"/></g>`;for(let i=0;i<6;i++)s+=`<g transform="rotate(${i*60+30})"><path d="M0 0V-7" stroke="#b9cf7a" stroke-width="1"/><ellipse cy="-8" rx="2" ry="1.1" fill="#a34a1c"/></g>`;return s+'<circle r="1.8" fill="#9db85a"/>'};
+const astro=(cs)=>v=>{let s='<path d="M-19-4Q-9-5 0 0Q-9 5-19-4ZM15 14Q5 9 0 0Q12 3 15 14Z" fill="#4a7f3a"/>';[[-8,-7],[8,-6],[0,9]].forEach(([x,y],i)=>{const c=cs[(v+(cs.length>1?i:0))%cs.length];s+=`<g transform="translate(${x} ${y})rotate(${i*37+v*20})">${pet(3,5.4,4.2,5.6,c[0])}${pet(3,5,2.8,5.4,c[1],60)}<path d="M0-2V-6M1.8 1L5 3M-1.8 1L-5 3" stroke="${c[2]}" stroke-width="1.1"/><circle r="1.6" fill="#f3d55e"/></g>`});return s};
+const campo=v=>{const C=[['#fff','#e8e4dc'],['#f58bb4','#dd6596'],['#f7c62f','#dda411'],['#b86ad0','#9447ad'],['#f0813c','#cf5f1e']];let s='<path d="M-18 8Q-8 2 0 0Q-6 12-18 8ZM18-9Q8-8 0 0Q12 2 18-9Z" fill="#4a7f3a"/>';[[-8,-6],[8,-5],[1,9]].forEach(([x,y],i)=>{const c=C[(v*2+i)%5];s+=`<g transform="translate(${x} ${y})rotate(${i*20})">${pet(12,5.6,1.9,4.4,c)}<circle r="3" fill="#f2c23a"/><circle r="1.5" fill="#b98a14"/></g>`});return s};
+const gipso=v=>{const R=rnd(31+v*97);let s='',g='';for(let i=0;i<9;i++){const a=i*.7;g+=`M0 0L${f1(Math.cos(a)*15)} ${f1(Math.sin(a)*15)}`}for(let i=0;i<46;i++){const a=R()*6.283,d=Math.sqrt(R())*19;s+=`<circle cx="${f1(Math.cos(a)*d)}" cy="${f1(Math.sin(a)*d)}" r="${f1(1.3+R()*1.3)}" fill="${i%4?'#fff':'#dfe5dc'}"/>`}return `<circle r="17" fill="#6f8f62" opacity=".45"/><path d="${g}" stroke="#6d9159" stroke-width="1"/>${s}`};
+const tango=v=>{const R=rnd(7+v*53);let s='';for(let k=0;k<7;k++){const a=k*51+R()*20;let p='';for(let i=0;i<9;i++)p+=`<circle cx="${f1((i%2?1:-1)*(3.6-i*.33))}" cy="${f1(-3-i*1.95)}" r="${f1(2.3-i*.13)}" fill="${(i+k)%3?'#f5cb1c':'#dca70c'}"/>`;s+=`<g transform="rotate(${f1(a)})"><path d="M0 0V-19" stroke="#6b8a34" stroke-width="1.3"/>${p}</g>`}return s};
+const aspargo=v=>{let s='';for(let k=0;k<6;k++){let p='';for(let i=1;i<9;i++){const l=6.4-i*.6,y=-i*2.3;p+=`M0 ${f1(y)}L${f1(-l)} ${f1(y-3)}M0 ${f1(y)}L${f1(l)} ${f1(y-3)}`}s+=`<g transform="rotate(${k*60+v*17})" stroke="${k%2?'#8cc152':'#6da83c'}" stroke-linecap="round"><path d="M0 0V-20" stroke-width="1.2"/><path d="${p}" stroke-width="1.5"/></g>`}return s};
+const avencao=v=>{let p='',q='';for(let i=1;i<8;i++){const l=14.5-i*1.65,y=15-i*4.4;p+=`<ellipse cx="${f1(-l/2)}" cy="${f1(y-2)}" rx="${f1(l/2+.8)}" ry="2.6" transform="rotate(24 ${f1(-l/2)} ${f1(y-2)})"/><ellipse cx="${f1(l/2)}" cy="${f1(y-2)}" rx="${f1(l/2+.8)}" ry="2.6" transform="rotate(-24 ${f1(l/2)} ${f1(y-2)})"/>`}return `<g fill="#23602f" transform="rotate(${v*24-20})"><g transform="translate(3 2)" fill="#17441f">${p}</g><g fill="${v%2?'#2f7a3a':'#2a6d35'}">${p}</g><path d="M0 19V-19" stroke="#8fb765" stroke-width="1.2"/></g>`};
+const ruscus=v=>{let s='';for(let i=0;i<5;i++){const y=14-i*7;[-1,1].forEach(m=>s+=`<g transform="translate(0 ${y})rotate(${m*56})"><path d="M0 0C6-4 6-11 0-16C-6-11-6-4 0 0Z" fill="${(i+(m>0))%2?'#4f9a45':'#3b8038'}"/><path d="M0-1V-13" stroke="#a5cf86" stroke-width=".9"/></g>`)}return `<g transform="rotate(${v*30-25})">${s}<path d="M0 0C6-4 6-11 0-16C-6-11-6-4 0 0Z" fill="#5fae52" transform="translate(0 -13)scale(.7)"/><path d="M0 19V-15" stroke="#7da05a" stroke-width="1.6"/></g>`};
+const BR=[['#fffdf8','#f0ebe0','#b57a4a']],CO=[['#f190b5','#e2709b','#7c2147'],['#f7c84a','#e5ab22','#8a4a12'],['#f2925a','#de7238','#7d2c10'],['#bd8ade','#a067c6','#4f2370']];
+const TIPOS=[[/girassol/,girassol],[/lirio/,lirio],[/astromelia.*bran/,astro(BR)],[/astromelia/,astro(CO)],[/campo|crisant|margarid/,campo],[/ros[ae]s? .*clar/,rosa('#fbd3dc','#f3b4c4','#fde6ea','#d98099')],[/ros[ae]s? .*escur|pink/,rosa('#ec4d8c','#cf2c6e','#f67fab','#8d1246')],[/ros[ae]s? .*bran/,rosa('#fffaf0','#efe5d3','#fff','#c9b795')],[/^rosa/,rosa('#cf1733','#a50c24','#e23a50','#5e0413')],[/gipso|mosquit|musquit/,gipso],[/tango|solidago/,tango],[/aspargo/,aspargo],[/avenc/,avencao],[/ruscus|eucal/,ruscus]];
+const ordem=x=>{const O=['girassol','lirio','astromelia bran','astromelia','flor do campo','rosas rosas clar','rosas verm','rosas rosas esc','gipsofila','tango','aspargo','avencao','ruscus'];const i=O.findIndex(o=>x.indexOf(o)===0);return i<0?99:i};
+/* fotos: cada caixa tem a foto cheia, a vazia e um mapa que numera as flores; mostra a parte da foto proporcional ao estoque */
+const FOTO=[[/girassol/,'girassol'],[/lirio/,'lirio'],[/astromelia.*bran/,'astro_b'],[/astromelia/,'astro_v'],[/campo|crisant|margarid/,'campo'],[/ros[ae]s? .*clar/,'rosa_c'],[/ros[ae]s? .*escur|pink/,'rosa_e'],[/ros[ae]s? .*verm/,'rosa_v'],[/gipso|mosquit|musquit/,'gipso'],[/tango|solidago/,'tango'],[/aspargo/,'aspargo'],[/avenc/,'avenc'],[/ruscus/,'ruscus']];
+let IM=null;const CW=304,CH=290;
+function carrega(){if(IM||typeof CORTE_FOTOS==='undefined')return Promise.resolve();const a=k=>new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=CORTE_FOTOS[k]});return Promise.all(['cheia','vazia','mapa'].map(a)).then(x=>{IM=x})}
+const cel=n=>{if(typeof CORTE_FOTOS==='undefined')return null;const f=FOTO.find(t=>t[0].test(N(n)));return f?CORTE_FOTOS.cel[f[1]]:null};
+function borra(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length),d=2*r+1;for(let y=0;y<h;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[y*w+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[y*w+x]=s/d;s+=a[y*w+Math.min(w-1,x+r+1)]-a[y*w+Math.max(0,x-r)]}}for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/d;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return o}
+function pinta(cv,c,frac){
+  const [l,col,lg,K]=c,w=CW*lg,h=CH,x=col*CW,y=l*CH,g=cv.getContext('2d',{willReadFrequently:true});cv.width=w;cv.height=h;
+  if(frac>=1){g.drawImage(IM[0],x,y,w,h,0,0,w,h);return}
+  const px=i=>{g.drawImage(IM[i],x,y,w,h,0,0,w,h);return g.getImageData(0,0,w,h)};
+  if(frac<=0){g.drawImage(IM[1],x,y,w,h,0,0,w,h);return}
+  const q=Math.min(K-1,Math.max(1,Math.round(K*frac))),mp=px(2).data,ch=px(0).data,vz=px(1),v=vz.data,a=new Float32Array(w*h),sb=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){const n=Math.round(mp[i*4]/4);a[i]=n>0&&n<=q?1:0}
+  const al=borra(a,w,h,1),so=borra(a,w,h,7);
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,j=Math.max(0,yy-7)*w+Math.max(0,xx-4),A=al[i],e=1-.55*so[j];for(let k=0;k<3;k++)v[i*4+k]=v[i*4+k]*e*(1-A)+ch[i*4+k]*A}
+  g.putImageData(vz,0,0)}
+let L=[],cheio=false,raiz=null,ult='';
+function caixa(p,ix){
+  const larg=p.m>40,W=larg?620:200,H=184,n=Math.min(p.m,120),q=cheio?n:Math.min(n,Math.round(p.q*n/p.m)),des=(TIPOS.find(t=>t[0].test(N(p.n)))||[0,campo])[1],R=rnd(911+ix*137);
+  const ax=26,ay=26,aw=W-52,ah=H-50,li=Math.max(1,Math.round(Math.sqrt(n*ah/aw))),pts=[];
+  for(let r=0;r<li;r++){const c=Math.floor(n*(r+1)/li)-Math.floor(n*r/li);for(let k=0;k<c;k++)pts.push([ax+aw*(k+.5)/c,ay+ah*(r+.5)/li])}
+  const z=Math.min(aw/(n/li),ah/li)/40*1.24,id='ct'+ix;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${[0,1,2,3].map(v=>`<g id="${id}v${v}">${des(v)}</g>`).join('')}</defs><path d="M0 0H${W}V${H}H0Z" fill="#c79a63"/><path d="M0 0H${W}L${W-12} 12H12Z" fill="#d9b07a"/><path d="M0 0L12 12V${H-12}L0 ${H}Z" fill="#b98a54"/><path d="M${W} 0L${W-12} 12V${H-12}L${W} ${H}Z" fill="#a87b48"/><path d="M12 12H${W-12}V${H-12}H12Z" fill="#5b4126"/><path d="M12 12H${W-12}V34H12Z" fill="#3b2914" opacity=".55"/><path d="M12 12H24V${H-12}H12Z" fill="#3b2914" opacity=".35"/>`;
+  pts.forEach(([x,y],i)=>{if(i>=q)s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(12*z)}" fill="none" stroke="#e7cda4" stroke-opacity=".55" stroke-width="1.7" stroke-dasharray="4 3.4"/>`});
+  pts.slice(0,q).forEach(([x,y],i)=>{const g=/ruscus/.test(N(p.n))?1.02:/avenc|aspar|tango|gipso/.test(N(p.n))?1.22:1;s+=`<use href="#${id}v${(i+(i/7|0))%4}" transform="translate(${f1(x+(R()-.5)*5)} ${f1(y+(R()-.5)*5)})rotate(${(R()*(larg?360:90))|0})scale(${f1(z*10*g*(.95+R()*.12))/10})"/>`});
+  return s+'</svg>'}
+function render(el,itens){
+  if(itens){L=itens.map(p=>({n:String(p[0]).trim(),q:Math.max(0,Math.floor(Number(p[1])||0)),m:Math.floor(Number(p[2])||0)})).filter(p=>p.m>0).sort((a,b)=>ordem(N(a.n))-ordem(N(b.n))||(a.n<b.n?-1:1));}
+  const h=JSON.stringify([L,cheio]);if(raiz===el&&h===ult)return;raiz=el;ult=h;
+  if(!L.length){el.innerHTML='<p class="ct-res">Nenhuma flor de corte de Juquiá tem alerta mínimo preenchido na aba Estoque.</p>';return}
+  const tot=L.reduce((a,p)=>a+p.m,0),tem=L.reduce((a,p)=>a+p.q,0),F=L.filter(p=>p.q<p.m),falta=F.reduce((a,p)=>a+p.m-p.q,0);
+  el.innerHTML=`<div class="vt"><div class="ct-gr">${L.map((p,i)=>{const q=cheio?p.m:p.q;return `<div class="ct-cx${(cel(p.n)?cel(p.n)[2]>1:p.m>40)?' ct-l':''}" role="img" aria-label="${e(p.n)}: ${p.q} de ${p.m} hastes">${cel(p.n)?`<canvas data-i="${i}" width="${CW*cel(p.n)[2]}" height="${CH}" aria-hidden="true"></canvas>`:caixa(p,i)}<div class="ct-et"><b>${e(p.n)}</b><span class="${q<p.m?'ct-f':''}">${q}<i>/${p.m}</i></span></div></div>`}).join('')}</div>
+<div class="vt-la"><p class="vt-res">${cheio?'Simulação com todas as caixas cheias.':falta?`Faltam <b>${falta} hastes</b> para completar as flores de corte.`:'As flores de corte estão completas.'}</p><div class="ct-bt"><button type="button" data-ct="v" aria-pressed="${cheio}">${cheio?'Ver como está hoje':'Ver como fica cheio'}</button>${F.length?'<button type="button" data-ct="c">Copiar lista de compra</button>':''}</div>${F.length?`<ul class="ct-li">${F.slice().sort((a,b)=>(b.m-b.q)-(a.m-a.q)).map(p=>`<li><span>${e(p.n)}</span><b>${p.m-p.q}</b></li>`).join('')}</ul>`:''}<p class="vt-rg">A caixa enche na proporção do estoque de Juquiá: 40 de 80 hastes mostram metade das flores da foto. A quantidade exata é o número na aba. Entram os produtos da categoria "Flor de Corte" com alerta mínimo preenchido, e o ideal de cada um é esse alerta mínimo. Hoje há ${tem} de ${tot} hastes.</p></div></div>`;
+  if(typeof CORTE_FOTOS!=='undefined'){el.style.setProperty('--aba','url('+CORTE_FOTOS.aba+')');carrega().then(()=>{if(ult!==h)return;el.querySelectorAll('canvas[data-i]').forEach(c=>{const p=L[+c.dataset.i];pinta(c,cel(p.n),cheio?1:p.q/p.m)})})}
+  el.onclick=ev=>{const b=ev.target.closest('[data-ct]');if(!b)return;if(b.dataset.ct==='v'){cheio=!cheio;render(el);const n=el.querySelector('[data-ct=v]');if(n)n.focus({preventScroll:true});return}
+    const t='Flores de corte para comprar (Juquiá):\n'+F.map(p=>'- '+p.n+': '+(p.m-p.q)+' hastes').join('\n'),ok=()=>{b.textContent='Lista copiada'},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(x){}a.remove();b.textContent=k?'Lista copiada':'Não consegui copiar'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,alt);else alt()};
+}
+return {render:render,foto:function(){ult='';if(raiz)render(raiz)}};
+})();
+function renCorte(){
+  var el=document.getElementById('ch-corte');if(!el)return;
+  CORTE.render(el,(D.estoque||[]).filter(function(p){return lSlug(p.Loja||'')==='juquia'&&String(p.Categoria||'').trim().toLowerCase()==='flor de corte';}).map(function(p){return [p.Nome||'',parseInt(p.Qtd||0)||0,parseInt(p.Alerta_Minimo||0)||0];}));
+}
 function renVitrine(){
   var el=document.getElementById('ch-vitrine');if(!el)return;
   VITRINE.render(el,(D.estoque||[]).filter(function(p){return lSlug(p.Loja||'')==='juquia';}).map(function(p){return [p.Nome||'',parseInt(p.Qtd||0)||0];}));
@@ -6292,5 +6365,6 @@ var ordTab={},_ordOcup=false;
   prepara();
 })();
 </script>
+<script src="corte_fotos.js" async onload="CORTE.foto()"></script>
 </body>
 </html>
