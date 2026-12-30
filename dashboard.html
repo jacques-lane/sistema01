@@ -2293,7 +2293,7 @@ kal:{n:'Kalanchoês',c:'Kalanchoês',m:10,s:'kalanchoê',p:'kalanchoês',ok:x=>/
 ros:{n:'Mini rosas',c:'Mini rosas',m:6,s:'mini rosa',p:'mini rosas',ok:x=>/^mini rosa/.test(x)&&!/saquinho/.test(x)},
 vio:{n:'Violetas',c:'Violetas',m:6,s:'violeta',p:'violetas',ok:x=>/^violeta/.test(x)},
 jib:{n:'Jiboia pendurada',c:'Jiboia',m:1,s:'jiboia',p:'jiboias',ok:x=>/^jiboia/.test(x)&&!/mini/.test(x)},
-sam:{n:'Samambaia pendurada',c:'Samambaia',m:1,s:'samambaia',p:'samambaias',ok:x=>/^samambaia/.test(x)},
+sam:{n:'Samambaia pendurada',c:'Samambaia',m:1,s:'samambaia',p:'samambaias',ok:x=>/^samambaia americana/.test(x)},
 pet:{n:'Petúnias penduradas',c:'Petúnias',m:2,s:'petúnia',p:'petúnias',ok:x=>/^petunia/.test(x)}};
 let D={},sel='',raiz=null,ult='',primeira=true;
 const sem=s=>()=>((s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61))^s>>>14)>>>0;const rnd=s=>{const f=sem(s);return()=>f()/4294967296};
@@ -2352,7 +2352,7 @@ function petunia(n,k,R){const c=[['#a22bb0','#74177f'],['#e8437f','#b8235a']][k%
   return cuia('#b5623c','#99502f')+s}
 
 const PL={og:(n,k,R)=>orquidea('grande '+n,k,R),op:(n,k,R)=>orquidea('pequena '+n,k,R),ant:anturio,kal:kalanchoe,ros:minirosa,vio:violeta,jib:jiboia,sam:samambaia,pet:petunia};
-const T=[{g:['og','op'],y:300,b:[226,774],f:[196,804],h:196,e:[.86,.86],lado:[[262,500],[570,744]],dup:1},{g:['ant','kal'],y:570,b:[186,814],f:[166,834],h:186,e:[.86,.8],m:36},{g:['ros','vio'],y:826,b:[98,902],f:[44,956],h:128,e:[.9,.95],lado:[[146,462],[546,858]]}],PROF=84;
+const T=[{g:['og','op'],y:300,b:[226,774],f:[196,804],h:196,e:[.86,.86],lado:[[262,500],[570,744]],dup:1},{g:['ant','kal'],y:570,b:[186,814],f:[166,834],h:186,e:[.82,.84],lado:[[214,468],[546,790]],dup:1},{g:['ros','vio'],y:826,b:[98,902],f:[44,956],h:128,e:[.9,.95],lado:[[146,462],[546,858]]}],PROF=84;
 const PD=[{g:'jib',i:0,x:86,y:150,t:34,r:352},{g:'sam',i:0,x:86,y:562,t:440,r:664},{g:'pet',i:0,x:914,y:150,t:34,r:246},{g:'pet',i:1,x:914,y:562,t:440,r:0}];
 const qt=g=>D[g].reduce((s,x)=>s+x[1],0),e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 /* escolhe quais produtos aparecem no desenho: um de cada por vez, até encher */
@@ -2373,9 +2373,9 @@ function cena(){
     const y=t.y,yf=y+PROF;
     s+=`<g filter="url(#vtju)"><path d="M${t.f[0]} ${yf}L${t.f[1]} ${yf}L${t.f[1]-5} ${yf+t.h}Q500 ${yf+t.h+9} ${t.f[0]+5} ${yf+t.h}Z" fill="url(#vtfr)"/><path d="M${t.b[0]} ${y}H${t.b[1]}L${t.f[1]} ${yf}Q500 ${yf+5} ${t.f[0]} ${yf}Z" fill="url(#vttp)"/></g><path d="M${t.b[0]} ${y}H${t.b[1]}L${t.b[1]+7} ${y+14}H${t.b[0]-7}Z" fill="#3b2b12" opacity="${ti?.3:.1}"/>`;
     t.g.forEach((g,fi)=>{
-      /* com "lado", cada planta ocupa uma metade do degrau; sem, uma fica atrás e a outra na frente */
+      /* "lado": cada planta ocupa uma metade do degrau; "dup": em duas fileiras */
       const m=G[g].m,ps=fila(g,m),R=rnd(77+ti*37+fi*911),z=t.e[fi],L=[];
-      if(t.lado){const [a,b]=t.lado[fi];for(let k=0;k<m;k++)L.push(t.dup?{x:a+(b-a)*((k%3)+(k<3?0:.5))/2.5,y:y+(k<3?26:70)}:{x:a+(b-a)*k/(m-1),y:y+58});
+      if(t.lado){const [a,b]=t.lado[fi];for(let k=0;k<m;k++)L.push(t.dup?{x:a+(b-a)*((k%(m/2))+(k<m/2?0:.5))/(m/2-.5),y:y+(k<m/2?26:70)}:{x:a+(b-a)*k/(m-1),y:y+58});
         s+=abre(g)+`<rect x="${a-34}" y="${y-(t.dup?190:80)}" width="${b-a+68}" height="${t.dup?270:160}" fill="transparent"/>`}
       else{const x0=t.b[0]+t.m-(fi?16:0),x1=t.b[1]-t.m+(fi?16:0);for(let k=0;k<m;k++)L.push({x:x0+(x1-x0)*k/(m-1),y:y+(fi?70:24)});
         s+=abre(g)+`<rect x="${t.b[0]}" y="${fi?y+22:y-130}" width="${t.b[1]-t.b[0]}" height="${fi?60:150}" fill="transparent"/>`}
@@ -2403,7 +2403,7 @@ function lista(){
 function marca(){raiz.querySelectorAll('.vt-gr .r1').forEach(r=>{const on=r.closest('.vt-gr').dataset.g===sel;r.setAttribute('stroke',on?'#83AB33':'none');r.setAttribute('stroke-width',5)})}
 function esc(g){sel=sel===g?'':g;marca();lista()}
 function monta(el){raiz=el;primeira=true;
-  el.innerHTML='<div class="vt"><div class="vt-cn"></div><div class="vt-la"><p class="vt-res"></p><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Nas orquídeas pequenas conta só a "Orquídea Pequena"; nas grandes contam grande, média, azul e calatéia; grapete e baby não entram. Mini rosa não conta a de saquinho. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Plantas "sem flor" não entram.</p></div></div>';
+  el.innerHTML='<div class="vt"><div class="vt-cn"></div><div class="vt-la"><p class="vt-res"></p><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Nas orquídeas pequenas conta só a "Orquídea Pequena"; nas grandes contam grande, média, azul e calatéia; grapete e baby não entram. Mini rosa não conta a de saquinho. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Samambaia conta só a americana. Plantas "sem flor" não entram.</p></div></div>';
   el.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const k=b.dataset.k;esc(k);const n=el.querySelector(`[data-k="${k}"]`);if(n)n.focus({preventScroll:true});return}const g=ev.target.closest('.vt-gr');if(g)esc(g.dataset.g)};
   el.onkeydown=ev=>{const g=ev.target.closest('.vt-gr');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();esc(g.dataset.g)}};
   if(document.fonts)document.fonts.ready.then(medir);if(window.ResizeObserver)new ResizeObserver(medir).observe(el);}
