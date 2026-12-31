@@ -50,6 +50,16 @@ td{padding:9px 0 9px 8px;border-top:1px solid var(--ln);text-align:right;font-si
 dialog{border:0;padding:0;width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;border-radius:20px 20px 0 0;color:var(--ink)}dialog::backdrop{background:#0b1a0880}
 .dh{position:sticky;top:0;background:#fff;padding:14px 16px 8px;display:flex;gap:8px}.dh input{flex:1;min-height:46px;border:1.5px solid var(--ln);border-radius:12px;padding:0 14px;font-size:16px}
 #li{padding:0 16px 24px}#li h3{font-size:12.5px;color:var(--mid);font-weight:600;margin:14px 0 2px}#li button{display:block;width:100%;text-align:left;min-height:46px;font-size:15px;font-weight:600;border-bottom:1px solid var(--ln)}#li button[aria-current=true]{color:#4c7a12}
+/* DRE */
+.dnv{display:flex;align-items:center;gap:2px;margin:8px 0 6px -10px}.dnv b{font-size:17px;color:var(--vf)}.dnv span{font-size:12.5px;color:var(--mid);margin-left:4px}.dnv button:disabled{opacity:.25}
+.dcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.dcd{text-align:left;border-radius:12px;background:var(--soft);padding:10px 10px 9px;display:flex;flex-direction:column;gap:2px;border-top:4px solid var(--k)}.dcd span{font-size:12px;line-height:1.25;color:var(--mid);min-height:30px}.dcd strong{font-size:20px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}.dcd small{font-size:11.5px;line-height:1.3;color:var(--mid);font-weight:400}.dcd small.up{color:var(--ok)}.dcd small.dn{color:var(--ruim)}.dcd[aria-pressed=false]{opacity:.42}
+#dreB{margin-top:26px}#dreB>p{font-size:13px;color:var(--mid);margin-top:4px}.dt{margin-top:26px}
+.dq{margin-top:6px}.dl{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--ln)}.dh1{display:flex;justify-content:space-between;gap:12px;font-size:14px}.dh1 em{font-style:normal;color:var(--mid)}.dh1 b{white-space:nowrap;font-weight:600}.ds .dh1{font-weight:700;color:var(--vf)}.ds .dh1 b{font-weight:700}.ds .dh1 b.dn{color:var(--ruim)}
+.dbr{height:8px;border-radius:4px;background:#eef0ea;margin:6px 0 4px;overflow:hidden}.dbr i{display:block;height:100%;border-radius:4px}.dl small{font-size:12px;color:var(--mid)}
+.dsu{padding:0 0 10px 16px;font-size:13px;color:var(--mid)}.dsu div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.dsu span:last-child{white-space:nowrap}
+.dav{padding-left:18px;margin-top:6px;font-size:14px;line-height:1.5}.dav li{margin-bottom:6px}
+.dtw{overflow-x:auto;margin:8px -16px 0;padding:0 16px}.dtw table{margin:0;width:auto;min-width:100%;border-collapse:separate;border-spacing:0}.dtw td,.dtw th{padding:8px 10px;font-size:13px}.dtw th button{font-weight:600;font-size:12.5px;min-height:36px;color:inherit}.dtw td:first-child,.dtw th:first-child{position:sticky;left:-16px;background:#fff;padding-left:16px;margin-left:-16px;white-space:nowrap;z-index:1}.dtw tr.pc td{border-top:0;padding-top:0;color:var(--mid);font-weight:600}.dtw .sl{background:var(--soft)}.dtw th.sl{color:var(--vf)}.dtw td.dn{font-weight:inherit}
 /* login */
 #lg{position:fixed;inset:0;background:var(--vf);color:#fff;display:grid;place-items:center;padding:20px;z-index:9}#lg form{width:100%;max-width:340px}#lg h1{font-size:28px;margin-bottom:18px}
 #lg input[type=password]{width:100%;min-height:52px;border-radius:12px;border:0;padding:0 16px;font-size:17px;color:var(--ink);background:#fff}#lg .e{width:100%;min-height:52px;border-radius:12px;background:#A0C84A;color:var(--vf);font-weight:700;margin-top:12px;font-size:16px}
@@ -66,13 +76,15 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:86dvh;margin:aut
 <div class="top"><button id="ind" aria-haspopup="dialog"><b id="nome"></b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12340D" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <button class="ic" id="at" aria-label="Atualizar os dados"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button></div>
 <div class="rol" id="lojas" role="group" aria-label="Lojas"></div>
-<div class="num"><div id="tot">—</div><div id="var"></div></div>
+<div class="num" id="num"><div id="tot">—</div><div id="var"></div></div>
 <div id="leg" role="group" aria-label="Mostrar ou esconder"></div>
+<section id="dreT" hidden aria-live="polite"></section>
 <div id="gw"><canvas id="g" role="img" aria-label="Gráfico do indicador"></canvas><div id="msg" role="status"></div></div>
 <div class="rol" id="per" role="group" aria-label="Período" style="margin-top:12px"></div>
 <div id="dts" hidden><label>De<input type="date" id="d1"></label><label>Até<input type="date" id="d2"></label></div>
 <div class="ct" id="ct"></div>
 <section id="cmp"><h2 id="ch"></h2><p id="cp"></p><div id="ctb"></div></section>
+<section id="dreB" hidden></section>
 <p class="reg" id="reg"></p>
 <div class="pe"><span id="hr"></span><a href="dashboard.html">Dashboard completo</a></div>
 </main>
@@ -80,6 +92,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:86dvh;margin:aut
 <script>
 /* PAINEL (30/12/2026): versão simples do dashboard, só leitura. As regras abaixo são cópia exata das do dashboard.html (gerada por ext.js). */
 var D={vendas:[],estoque:[],compras:[],pagamentos:[],clientes:[],depara:[],perdas:[],estdia:[],ads:[],mkt:[],encomendas:[]};
+var dreRegime='competencia'; // DRE: competencia = mês da compra; caixa = mês do vencimento
 var URL_ATUAL='https://script.google.com/macros/s/AKfycbwhWrLKntn1bS4nfpDViQp9gFDVfa9GgT8cTYbITYI_GL8mMnakz0taQMoYM74oXks/exec';
 var URL_VERSAO=6;
 var CATV=[['buq','🌹 Buquês, ramalhetes e rosas','#c2185b'],['flo','🌸 Flores em vaso','#e57ba0'],['fol','🌿 Folhagens','#4c8c3a'],['pre','🎁 Presentes: cestas, ursos e chocolates','#C97A1A'],['vas','🪴 Vasos e cachepôs','#8d6e63'],['ter','🧑‍🌾 Terra, adubo e jardim','#6d5b3e'],['mud','🌱 Mudas, temperos e frutíferas','#83AB33'],['ass','📅 Assinatura','#9c56b8'],['emb','🎀 Embalagem avulsa','#7a8b99'],['ser','🚚 Entrega, cartão e serviços','#3B5BC9'],['sem','❔ Sem categoria','#b0b0b0']];
@@ -103,6 +116,9 @@ var _compCache=null;
 var _pendentesNovos={};
 var TEL_LOJAS={'13991802762':1,'11913242747':1};
 var MESES_CURTOS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var RATEIO_SUBS=['Contabilidade','Sistemas','Marketing'];
+var _serieParcelas=null;
+var _serieParcelasLen=-1;
 function nStr(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function lSlug(s){
   var n=String(s||'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -287,6 +303,50 @@ function calcPeriodo(p){
   return {de:de, ate:ate};
 }
 function mkRedeInfo(nome){for(var i=0;i<MK_REDES.length;i++){if(MK_REDES[i].re.test(nome||'')||MK_REDES[i].k===nome)return MK_REDES[i];}return null;}
+function ehLancCartao(p){
+  return /^Cartao(C6|Itau|Magalu)$/i.test(String(p.Forma_Pagamento||'').trim())||/^Fatura (C6|Itau|Itaú|Maga)/i.test(String(p.Descricao||'').trim());
+}
+function dataCompetencia(p){
+  var v=parsePtD(p.Vencimento);
+  if(!ehLancCartao(p)||!v)return v||parsePtD(p.Data);
+  var LIM=75*86400000;
+  var d=parsePtD(p.Data);
+  // 10/12/2026 (backlog 122): compra parcelada no cartão "(parc. 2 de 3)" -> todas as parcelas no mês da compra
+  if(d&&/\(parc\. \d+ de \d+\)\s*$/.test(String(p.Descricao||'')))return d;
+  if(d&&d.getTime()<=v.getTime()&&v.getTime()-d.getTime()<=LIM)return d;
+  var m=/(\d{2})\/(\d{2})\s*$/.exec(String(p.Descricao||'').trim());
+  if(m&&ehSufixoParcela(p.Descricao))m=null; // 21/10/2026: "Cama 05/07" = parcela 5 de 7, não data
+  if(m){
+    var dia=parseInt(m[1],10),mes=parseInt(m[2],10);
+    if(dia>=1&&dia<=31&&mes>=1&&mes<=12){
+      var c=new Date(v.getFullYear(),mes-1,dia);
+      if(c.getTime()>v.getTime())c=new Date(v.getFullYear()-1,mes-1,dia);
+      if(v.getTime()-c.getTime()<=LIM)return c;
+    }
+  }
+  return new Date(v.getFullYear(),v.getMonth()-1,Math.min(v.getDate(),28));
+}
+function ehSufixoParcela(desc){
+  var arr=D.pagamentos||[];
+  if(!_serieParcelas||_serieParcelasLen!==arr.length){
+    var g={};
+    arr.forEach(function(p){var mm=/^(.*?)\s*(\d{2})\/(\d{2})\s*$/.exec(String(p.Descricao||'').trim());if(!mm)return;
+      var k=mm[1].toLowerCase().replace(/\s+/g,' ')+'|'+mm[3];(g[k]=g[k]||{})[mm[2]]=1;});
+    _serieParcelas={};Object.keys(g).forEach(function(k){if(Object.keys(g[k]).length>=2)_serieParcelas[k]=1;});
+    _serieParcelasLen=arr.length;
+  }
+  var m=/^(.*?)\s*(\d{2})\/(\d{2})\s*$/.exec(String(desc||'').trim());if(!m)return false;
+  return parseInt(m[2],10)<=parseInt(m[3],10)&&!!_serieParcelas[m[1].toLowerCase().replace(/\s+/g,' ')+'|'+m[3]];
+}
+function dataDRE(p){return dreRegime==='competencia'?dataCompetencia(p):parsePtD(p.Vencimento);}
+function pagoDRE(p){
+  if((p.Status||'').toLowerCase()==='pago')return true;
+  // Competência: compra no cartão já feita conta como realizada (só o pagamento é futuro).
+  // Data de competência depois de hoje = ainda não aconteceu → planejado.
+  if(dreRegime!=='competencia'||!ehLancCartao(p))return false;
+  var d=dataCompetencia(p),hoje=new Date();hoje.setHours(23,59,59,999);
+  return !!d&&d.getTime()<=hoje.getTime();
+}
 </script>
 <script>
 "use strict";
@@ -304,7 +364,7 @@ function pega(aba){ // cada aba é lida uma vez por atualização; quem falha po
   if(prom[aba])return prom[aba];
   const g=LOTES.find(l=>l.includes(aba));
   const um=a=>apiGetSeguro(a).then(r=>r.ok?r:apiGetSeguro(a)).then(r=>{if(!r.ok)throw new Error(a);return r.data;});
-  const guarda=(a,l)=>{D[ABA[a]]=l;if(a==='ProdutoDePara')buildDeparaMap();_compCache=null;cache={};carregado=new Date();$('hr').textContent='Atualizado às '+carregado.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+  const guarda=(a,l)=>{D[ABA[a]]=l;if(a==='ProdutoDePara')buildDeparaMap();_compCache=null;_serieParcelas=null;cache={};_dre={};carregado=new Date();$('hr').textContent='Atualizado às '+carregado.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
   if(!g)prom[aba]=um(aba).then(l=>guarda(aba,l));
   else{const p=apiGetLote(g);g.forEach(a=>{prom[a]=p.then(r=>r&&Array.isArray(r.data[a])?r.data[a]:um(a)).then(l=>guarda(a,l));});}
   const lista=g||[aba];lista.forEach(a=>prom[a].catch(()=>{delete prom[a];}));
@@ -332,6 +392,10 @@ const IND=[
  {g:'Vendas',id:'prod',n:'Produtos que mais vendem',s:'Produto',a:['Vendas','Estoque','ProdutoDePara'],r:c=>itens(c,x=>{const i=resolverProduto(x.raw);return i.categoria==='Taxa/Serviço'?null:i.canon;}).filter(x=>x.s),qn:'unidades',t:'Os 7 produtos que mais somam no período; o resto vira "Demais". Entrega e serviços ficam fora.'},
  {g:'Vendas',id:'atend',n:'Vendas por atendente',s:'Atendente',a:['Vendas'],r:c=>simples(c,v=>String(v.Operador||'').trim()||'Sem atendente'),qn:'vendas',t:'Quem registrou a venda no PDV.'},
  {g:'Vendas',id:'desc',n:'Descontos dados',a:['Vendas'],r:c=>vd(c).filter(v=>N(v.Desconto)>0).map(v=>({d:dt(v.Data),l:lSlug(v.Loja||''),s:'',v:N(v.Desconto),q:1})),qn:'vendas com desconto',base:['% das vendas',c=>simples(c)],t:'Soma dos descontos registrados na venda.'},
+ {g:'DRE da empresa',id:'dmarg',n:'Margens do DRE',k:'margem bruta operacional liquida lucro',dre:'marg',a:['Vendas','Pagamentos','Compras']},
+ {g:'DRE da empresa',id:'dres',n:'Resultados do DRE',k:'lucro bruto resultado operacional liquido receita',dre:'res',a:['Vendas','Pagamentos','Compras']},
+ {g:'DRE da empresa',id:'dcus',n:'Custos do DRE',k:'despesas cmv mercadoria administrativas vendas financeiro',dre:'cus',a:['Vendas','Pagamentos','Compras']},
+ {g:'DRE da empresa',id:'dsob',n:'Sobra de caixa do DRE',k:'acumulado investimentos retiradas pro labore',dre:'sob',a:['Vendas','Pagamentos','Compras']},
  {g:'Clientes',id:'novos',n:'Compradores novos e antigos',s:'Tipo',a:['Vendas','Clientes'],r:c=>comp(c,b=>b.tipo),m:'q',qn:'compradores',t:'Comprador = um telefone por dia. Novo = nunca comprou antes em nenhuma loja.'},
  {g:'Clientes',id:'canal',n:'Compradores por canal',s:'Canal',a:['Vendas','Clientes'],r:c=>comp(c,b=>b.canal||'Sem canal'),m:'q',qn:'compradores',t:'Canal marcado no PDV (loja ou WhatsApp). Passou a ser registrado em 10/10/2026.'},
  {g:'Clientes',id:'origem',n:'Compradores por origem',s:'Origem',a:['Vendas','Clientes'],r:c=>comp(c,b=>b.semId?'Sem identificação':(b.origem||'Sem resposta')),m:'q',qn:'compradores',t:'Resposta de "Como nos conheceu?" no cadastro de quem comprou.'},
@@ -355,9 +419,9 @@ const IND=[
  {g:'Redes sociais',id:'inter',n:'Interações em 7 dias',s:'Rede',a:['MarketingDiario'],r:rede('Interacoes_7d'),tipo:'ultimo',so:'q',qn:'interações',linha:1,t:'Curtidas, comentários e compartilhamentos dos 7 dias anteriores a cada ponto.'},
  {g:'Redes sociais',id:'aval',n:'Avaliações no Google',s:'Perfil',a:['MarketingDiario'],r:rede('Avaliacoes',/google/i),tipo:'ultimo',so:'q',qn:'avaliações',linha:1,t:'Total de avaliações de cada perfil do Google.'}];
 /* ---------- estado ---------- */
-const E=Object.assign({ind:'vendas',lojas:['juquia','cambuci'],per:'mes',g:'dia',tipo:'bar',med:'v',modo:'abs',sep:'loja',de:'',ate:''},(()=>{try{return JSON.parse(localStorage.getItem('mayse_painel')||'{}');}catch(e){return{};}})());
+const E=Object.assign({ind:'vendas',lojas:['juquia','cambuci'],per:'mes',g:'dia',tipo:'bar',med:'v',modo:'abs',sep:'loja',de:'',ate:'',dreg:'competencia',dper:'tudo',dmed:'pct',dtipo:'line'},(()=>{try{return JSON.parse(localStorage.getItem('mayse_painel')||'{}');}catch(e){return{};}})());
 if(!IND.some(i=>i.id===E.ind))E.ind='vendas';if(!Array.isArray(E.lojas)||!E.lojas.length)E.lojas=['juquia','cambuci'];
-let off={},cache={},graf=null,vez=0;
+let off={},cache={},_dre={},graf=null,vez=0;
 const RESTO='*resto*';
 const ind=()=>IND.find(i=>i.id===E.ind),grava=()=>{try{localStorage.setItem('mayse_painel',JSON.stringify(E));}catch(e){}};
 const PER=[['hoje','Hoje'],['7d','7 dias'],['30d','30 dias'],['mes','Este mês'],['mesp','Mês passado'],['3m','3 meses'],['6m','6 meses'],['12m','12 meses'],['ano','Este ano'],['tudo','Tudo'],['custom','Datas']];
@@ -416,6 +480,7 @@ function calcula(){
 const fmtM=M=>M.pct?PC:M.r?M.i.f:M.med==='v'?RS:QT;
 function chip(b,on){b.setAttribute('aria-pressed',on);}
 function controles(){
+  const dr=!!ind().dre;$('dreT').hidden=$('dreB').hidden=!dr;$('num').hidden=$('leg').hidden=$('cmp').hidden=dr;if(dr)return controlesDRE();
   const M=modo(),i=M.i;
   $('nome').textContent=i.n;
   $('lojas').innerHTML='';if(!i.semLoja)Object.keys(LNOMES).forEach(l=>{const b=document.createElement('button');b.className='c';b.textContent=LNOMES[l];b.style.setProperty('--k',COR[l]);chip(b,E.lojas.includes(l));b.onclick=()=>{E.lojas=E.lojas.includes(l)?E.lojas.filter(x=>x!==l):Object.keys(LNOMES).filter(x=>x===l||E.lojas.includes(x));if(!E.lojas.length)E.lojas=[l];mostra();};$('lojas').append(b);});
@@ -449,6 +514,7 @@ function pontos(R,s){ // valores de uma série em cada ponto do gráfico
 }
 function somaVis(R,ts){return R.S.filter(x=>!off[x.k]).reduce((a,x)=>({v:a.v+(ts?ts(x).v:x.t.v),q:a.q+(ts?ts(x).q:x.t.q)}),{v:0,q:0});}
 function desenha(){
+  if(ind().dre)return desenhaDRE();
   const R=calcula(),{M,p,tk,S,B}=R,i=M.i,F=fmtM(M);
   if(graf){graf.destroy();graf=null;}
   $('reg').textContent=i.t+(M.pct?(M.base?' % = parte das vendas do mesmo período e da mesma loja.':S.length>1?' % = parte de cada cor no total do '+({dia:'dia',sem:'semana',mes:'mês'}[E.g])+'.':' % = parte de cada '+({dia:'dia',sem:'semana',mes:'mês'}[E.g])+' no total do período.').replace('do semana','da semana'):'');
@@ -491,8 +557,82 @@ function compara(R){
   if((L.length>1||soAntes&&soAntes[M.med])&&!i.semTot&&!shr)lin(['Total',A===null?'—':F(A)].concat(semAnt?[]:[Z===null?'—':F(Z),{t:tD(dT,ppM),c:cl(dT)}]),'t');
   $('ctb').innerHTML='';$('ctb').append(tb);
 }
+/* ---------- DRE da empresa, mês a mês ----------
+   Mesmas regras do card "DRE — Visão completa" do dashboard (renderDREMensal). Conferido com ele por teste automático. */
+const DC=['Deduções da Receita','Custos/CMV','Despesas Operacionais - Administrativas','Despesas Operacionais - Vendas','Resultado Financeiro'],DN={ded:'Impostos e taxas da venda',cmv:'Mercadoria',adm:'Administrativas',ven:'Despesas de venda',fin:'Juros e tarifas',nc:'Não categorizado'},DK=['ded','cmv','adm','ven','fin','nc'];
+const DCOR={mb:'#2E8B57',mo:'#3B5BC9',ml:'#C2185B',cmv:'#C97A1A',adm:'#3B5BC9',ven:'#0E8C9B',fin:'#7E57C2',ded:'#8D6E63',nc:'#a9ada3',sob:'#2E8B57',ac:'#12340D'};
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],ch=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),mC=k=>MESES_CURTOS[+k.slice(5)-1]+'/'+k.slice(2,4),mL=k=>MESL[+k.slice(5)-1]+'/'+k.slice(2,4);
+const lojasDRE=()=>{const l=E.lojas.filter(x=>x==='juquia'||x==='cambuci');return l.length?l:['juquia','cambuci'];};
+function calcDRE(ls,reg){
+  const kk=ls.join()+reg;if(_dre[kk])return _dre[kk];
+  dreRegime=reg;const M={},hj=ch(new Date()),F=v=>parseFloat(v||0)||0,m=k=>k<'2026-07'||k>hj?null:(M[k]=M[k]||{k,rec:0,ded:0,cmv:0,adm:0,ven:0,fin:0,nc:0,inv:0,ret:0,pend:0,sub:{}}),fat={};
+  D.vendas.forEach(v=>{const l=lSlug(v.Loja||''),d=parsePtD(v.Data);if(l==='pessoal'||!d)return;const k=ch(d);(fat[k]=fat[k]||{})[l]=(fat[k][l]||0)+F(v.Total);if(ls.includes(l)){const x=m(k);if(x)x.rec+=F(v.Total);}});
+  pagtosFundidos().forEach(p=>{
+    const d=dataDRE(p);if(!d)return;const k=ch(d),l=lSlug(p.Loja||'');if((String(p.Grupo||'').trim()||(l==='pessoal'?'Pessoal':'Empresa'))==='Pessoal')return;
+    let v=F(p.Valor),c=String(p.Categoria||'').trim(),s=String(p.Subcategoria||'').trim(),fz=null;
+    if(String(p.Grupo||'').trim()!=='Pessoal'&&RATEIO_SUBS.includes(s)){const z=fat[k]||{},t=Object.values(z).reduce((a,b)=>a+b,0);if(t>0)fz=ls.reduce((a,x)=>a+(z[x]||0),0)/t;}
+    if(fz!==null){if(!(fz>0))return;v*=fz;}else if(!ls.includes(l))return;
+    const x=m(k);if(!x)return;const pg=pagoDRE(p);
+    if(s==='Imobilizado (a revisar no balanço)'||s==='Pro Labore (retirada)'){if(pg)x[s[0]==='I'?'inv':'ret']+=v;return;}
+    if(c==='Compra de Mercadorias'){c=DC[1];s=s||c;}
+    if(!pg){x.pend+=v;return;}
+    const i=DC.indexOf(c),q=i<0?'nc':DK[i];x[q]+=v;const S=x.sub[q]=x.sub[q]||{};S[s||'Sem subcategoria']=(S[s||'Sem subcategoria']||0)+v;});
+  let ac=0;const L=Object.keys(M).sort().map(k=>{const x=M[k];x.rl=x.rec-x.ded;x.lb=x.rl-x.cmv;x.ro=x.lb-x.adm-x.ven;x.ll=x.ro-x.fin-x.nc;x.sob=x.ll-x.inv-x.ret;ac+=x.sob;x.ac=ac;const g=v=>x.rl>0?v/x.rl*100:null;x.mb=g(x.lb);x.mo=g(x.ro);x.ml=g(x.ll);x.p=g;return x;});
+  return _dre[kk]=L;
+}
+const VD={marg:{s:[['mb','Margem bruta'],['mo','Margem operacional'],['ml','Margem líquida']],f:PC,pp:1},res:{s:[['lb','Lucro bruto','mb'],['ro','Resultado operacional','mo'],['ll','Resultado líquido','ml']],f:RS},cus:{s:['cmv','adm','ven','fin','ded','nc'].map(k=>[k,DN[k]]),menos:1},sob:{s:[['sob','Sobra do mês'],['ac','Acumulado']],f:RS}};
+let dSel=null,dAb={};
+function controlesDRE(){
+  $('nome').textContent=ind().n;const ls=lojasDRE(),bt=(p,n,on,fn,st)=>{const b=document.createElement('button');b.className='c';b.textContent=n;if(st)b.style.setProperty('--k',st);chip(b,on);b.onclick=()=>{fn();mostra();};p.append(b);};
+  $('lojas').hidden=false;$('lojas').innerHTML='';['juquia','cambuci'].forEach(l=>bt($('lojas'),LNOMES[l],ls.includes(l),()=>{const n=ls.includes(l)?ls.filter(x=>x!==l):ls.concat(l);E.lojas=['juquia','cambuci'].filter(x=>(n.length?n:[l]).includes(x));},COR[l]));
+  $('per').innerHTML='';$('dts').hidden=true;[['3','3 meses'],['6','6 meses'],['12','12 meses'],['tudo','Desde jul/26']].forEach(([k,n])=>bt($('per'),n,E.dper===k,()=>{E.dper=k;}));$('per').scrollLeft=0;
+  const C=$('ct');C.innerHTML='';const seg=(nome,ops,at,fn)=>{const s=document.createElement('div');s.className='sg';s.setAttribute('role','group');s.setAttribute('aria-label',nome);ops.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;chip(b,at===k);b.onclick=()=>{fn(k);mostra();};s.append(b);});C.append(s);};
+  seg('Mês de cada despesa',[['competencia','Mês da compra'],['caixa','Mês do pagamento']],E.dreg,k=>E.dreg=k);
+  if(ind().dre==='cus')seg('Medida',[['pct','% da receita'],['abs','R$']],E.dmed,k=>E.dmed=k);
+  seg('Tipo de gráfico',[['line','Linhas'],['bar','Barras']],E.dtipo,k=>E.dtipo=k);
+}
+const pt=(n,d)=>(Math.round(n*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:d||0}),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+function desenhaDRE(){
+  const i=ind(),V=VD[i.dre],T=calcDRE(lojasDRE(),E.dreg),L=E.dper==='tudo'?T:T.slice(-E.dper),pc=i.dre==='marg'||(i.dre==='cus'&&E.dmed==='pct'),F=pc?PC:RS;
+  if(graf){graf.destroy();graf=null;}if(!L.length){aviso('Nada registrado nestas lojas desde julho de 2026.');$('dreT').innerHTML='';$('dreB').innerHTML='';return;}aviso('');
+  if(!L.some(x=>x.k===dSel))dSel=L[L.length-1].k;const j=T.findIndex(x=>x.k===dSel),x=T[j],a=T[j-1]||null,g=(o,k)=>o===null?null:i.dre==='cus'?(pc?o.p(o[k]):o[k]):o[k],hj=ch(new Date());
+  /* mês escolhido + cartões */
+  const top=$('dreT');top.innerHTML='';const nv=el('div','dnv'),ir=(n,t,ok)=>{const b=el('button','ic');b.setAttribute('aria-label',t);b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="'+(n<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';b.disabled=!ok;b.onclick=()=>{dSel=T[j+n].k;if(!L.some(z=>z.k===dSel))E.dper='tudo';mostra();};return b;};
+  const nm=el('b','',mL(x.k));nv.append(ir(-1,'Mês anterior',j>0),nm,ir(1,'Próximo mês',j<T.length-1));if(x.k===hj)nv.append(el('span','',' mês em andamento'));top.append(nv);
+  const S=V.s.filter(([k])=>T.some(o=>Math.abs(o[k]||0)>.004)),cx=el('div','dcs');
+  S.forEach(([k,n,mg])=>{const b=el('button','dcd');b.style.setProperty('--k',DCOR[k]||DCOR[mg]);chip(b,!off[k]);const v=g(x,k),w=g(a,k);b.append(el('span','',n),el('strong','',v===null?'—':F(v)));
+    const s=el('small');if(v!==null&&w!==null&&i.dre!=='sob'){const d=v-w,z=Math.abs(d)<.05;s.textContent=z?'igual a '+mC(a.k):(d>0?'+':'−')+(pc?pt(Math.abs(d))+' pontos':RS(Math.abs(d)))+' que em '+mC(a.k);if(!z)s.className=(d>0)!==!!V.menos?'up':'dn';}else if(mg&&x[mg]!==null)s.textContent=PC(x[mg])+' da receita';b.append(s);
+    b.onclick=()=>{off[k]=!off[k];if(S.every(z=>off[z[0]]))off={};desenha();};cx.append(b);});top.append(cx);
+  /* gráfico */
+  const vs=S.filter(z=>!off[z[0]]),lin=E.dtipo==='line',pilha=i.dre==='cus'&&!lin,iS=L.findIndex(z=>z.k===dSel),ds=vs.map(([k,n,mg])=>{const c=DCOR[k]||DCOR[mg];return{label:n,data:L.map(o=>g(o,k)),borderColor:c,backgroundColor:lin?c:L.map((o,q)=>q===iS||L.length===1?c:c+'8c'),borderWidth:lin?2.8:0,borderRadius:3,maxBarThickness:40,pointRadius:L.map((o,q)=>q===iS?6:3),pointHoverRadius:7,tension:.15,spanGaps:true};});
+  const eixo=v=>pc?QT(v)+'%':Math.abs(v)>=1000?QT(v/1000)+' mil':QT(v);
+  graf=new Chart($('g').getContext('2d'),{type:E.dtipo,data:{labels:L.map(o=>mC(o.k)),datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:250},interaction:{mode:'index',intersect:false},onClick:(ev,e2)=>{if(e2.length){dSel=L[e2[0].index].k;desenha();}},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#12340D',padding:11,titleFont:{family:'Sora',size:13},bodyFont:{family:'Sora',size:12.5},boxPadding:4,callbacks:{title:q=>q.length?mL(L[q[0].dataIndex].k):'',label:t=>' '+t.dataset.label+': '+F(t.raw||0)}}},
+    scales:{x:{stacked:pilha,grid:{display:false},border:{color:'#d8dbd1'},ticks:{font:{family:'Sora',size:11},color:'#5c6158',maxRotation:0,autoSkipPadding:10}},y:{stacked:pilha,beginAtZero:true,grid:{color:q=>q.tick.value===0?'#9aa092':'#eef0ea'},border:{display:false},ticks:{font:{family:'Sora',size:11},color:'#5c6158',maxTicksLimit:6,callback:eixo}}}}});
+  /* cada R$ 100 vendidos */
+  const B=$('dreB');B.innerHTML='';
+  if(x.rl>0){
+    B.append(el('h2','','De cada R$ 100 vendidos em '+mL(x.k).toLowerCase()));const tb=el('div','dq');
+    const lin=(n,v,tp,k,ex)=>{const p=v/x.rl*100,r=el(tp==='-'&&x.sub[k]?'button':'div','dl '+(tp==='-'?'':'ds')),h=el('div','dh1'),nn=el('span','',(tp==='-'?'':'= ')+n);if(tp==='-'&&x.sub[k])nn.prepend(el('em','',dAb[k]?'▾ ':'▸ '));h.append(nn,el('b',v<-.004&&tp!=='-'?'dn':'',(tp==='-'?'−':p<0?'−':'')+'R$ '+Math.abs(p).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})));const br=el('div','dbr'),bi=el('i');bi.style.width=Math.min(100,Math.abs(p))+'%';bi.style.background=tp==='-'?DCOR[k]:v<0?'#b3362b':'#A0C84A';br.append(bi);r.append(h,br);const s=el('small','',(ex?ex+' · ':'')+RS(v));r.append(s);
+      if(r.tagName==='BUTTON'){r.setAttribute('aria-expanded',!!dAb[k]);r.onclick=()=>{dAb[k]=!dAb[k];desenha();};}tb.append(r);
+      if(dAb[k]&&tp==='-'&&x.sub[k]){const u=el('div','dsu');Object.entries(x.sub[k]).sort((q,w)=>w[1]-q[1]).forEach(([q,w])=>{const z=el('div');z.append(el('span','',q),el('span','',RS(w)+' · '+PC(w/x.rl*100)));u.append(z);});tb.append(u);}};
+    if(x.ded>.004)B.append(el('p','','Já sem '+RS(x.ded)+' de impostos e taxas da venda.'));
+    lin('Mercadoria',x.cmv,'-','cmv');lin('Margem bruta',x.lb,'=',0,'sobra depois de pagar a mercadoria');lin('Administrativas',x.adm,'-','adm','aluguel, salários, luz, sistemas');lin('Despesas de venda',x.ven,'-','ven','entrega, embalagem, marketing');lin('Margem operacional',x.ro,'=',0,'o que a operação da loja deixa');if(x.fin>.004)lin('Juros e tarifas',x.fin,'-','fin');if(x.nc>.004)lin('Não categorizado',x.nc,'-','nc','falta corrigir a categoria na planilha');lin('Margem líquida',x.ll,'=',0,'o lucro final do mês');B.append(tb);
+    /* leitura */
+    const av=[];if(a&&a.rl>0){const d=x.ml-a.ml,q=DK.map(k=>({k,d:-(x.p(x[k])-a.p(a[k]))})).filter(z=>z.k!=='ded'&&Math.abs(z.d)>=1&&(z.d>0)===(d>0)).sort((m,n)=>Math.abs(n.d)-Math.abs(m.d)).slice(0,2);
+      if(Math.abs(d)<1)av.push('A margem líquida ficou praticamente igual à de '+mL(a.k).toLowerCase()+' ('+PC(x.ml)+').');else av.push('A margem líquida '+(d>0?'subiu':'caiu')+' '+pt(Math.abs(d))+' pontos contra '+mL(a.k).toLowerCase()+'.'+(q.length?' O que mais pesou: '+q.map(z=>DN[z.k].toLowerCase()+' (de '+PC(a.p(a[z.k]))+' para '+PC(x.p(x[z.k]))+' da receita)').join(' e ')+'.':''));}
+    if(x.ded<.005)av.push('Não há imposto nem taxa de cartão lançados neste mês, então a margem real é menor do que a mostrada.');
+    if(x.pend>.004)av.push('Ainda há '+RS(x.pend)+' a pagar neste mês, fora desta conta.');
+    if(av.length){B.append(el('h2','dt','Leitura do mês'));const u=el('ul','dav');av.forEach(t=>u.append(el('li','',t)));B.append(u);}
+  }else{B.append(el('p','','Sem venda em '+mL(x.k).toLowerCase()+' nestas lojas, por isso não há margem.'));}
+  /* tabela */
+  B.append(el('h2','dt','Mês a mês'));const w=el('div','dtw'),t=document.createElement('table'),R=(n,f,c)=>{const r=el('tr',c);r.append(el('td','',n));L.forEach(o=>{const z=f(o),d=el('td',z.n?'dn':'',z.t);if(o.k===dSel)d.classList.add('sl');r.append(d);});t.append(r);},rs=k=>o=>({t:Math.abs(o[k])<.005?'—':Math.round(o[k]).toLocaleString('pt-BR').replace('-','−'),n:o[k]<-.5}),pr=k=>o=>({t:o[k]===null?'—':PC(o[k]).replace('-','−'),n:o[k]<0});
+  const hd=el('tr');hd.append(el('th','','R$'));L.forEach(o=>{const h=el('th',o.k===dSel?'sl':''),b=el('button','',mC(o.k));b.onclick=()=>{dSel=o.k;desenha();};h.append(b);hd.append(h);});t.append(hd);
+  R('Vendas',rs('rec'));if(L.some(o=>o.ded>.004))R('− Impostos e taxas',rs('ded'));R('− Mercadoria',rs('cmv'));R('Lucro bruto',rs('lb'),'t');R('Margem bruta',pr('mb'),'pc');R('− Administrativas',rs('adm'));R('− Despesas de venda',rs('ven'));R('Resultado operacional',rs('ro'),'t');R('Margem operacional',pr('mo'),'pc');R('− Juros e tarifas',rs('fin'));if(L.some(o=>o.nc>.004))R('− Não categorizado',rs('nc'));R('Resultado líquido',rs('ll'),'t');R('Margem líquida',pr('ml'),'pc');R('− Investimentos',rs('inv'));R('− Retiradas dos sócios',rs('ret'));R('Sobra de caixa',rs('sob'),'t');w.append(t);B.append(w);const sl=w.querySelector('th.sl');if(sl)w.scrollLeft=sl.offsetLeft-140;
+  $('reg').textContent='Margem = resultado ÷ receita líquida (vendas menos impostos e taxas), só com o que já aconteceu. "Mercadoria" é o que foi comprado no mês, não o custo do que foi vendido: em mês de muita compra para o estoque a margem cai, e no seguinte sobe. '+(E.dreg==='competencia'?'Mês da compra: a compra no cartão conta no mês em que foi feita. É o melhor modo para comparar margens.':'Mês do pagamento: a compra no cartão conta no mês da fatura, por isso a margem oscila mais.')+' Bens, caução e retiradas dos sócios não entram na margem, só na sobra de caixa. Contabilidade, sistemas e marketing são divididos entre as lojas pelo faturamento. São as mesmas regras do DRE do dashboard. '+(i.dre==='sob'?'O acumulado soma as sobras desde julho de 2026.':'');
+}
 /* ---------- lista de indicadores ---------- */
-function lista(){const q=nStr($('bs').value).trim();$('li').innerHTML='';let g='';IND.filter(i=>!q||nStr(i.n+' '+i.g).includes(q)).forEach(i=>{if(i.g!==g){g=i.g;const h=document.createElement('h3');h.textContent=g;$('li').append(h);}const b=document.createElement('button');b.textContent=i.n;b.setAttribute('aria-current',i.id===E.ind);b.onclick=()=>{E.ind=i.id;off={};E.sep=i.s?'s':'loja';if(i.m)E.med=i.m;else if(!i.so)E.med='v';E.modo='abs';if(i.linha)E.tipo='line';$('dl').close();scrollTo(0,0);mostra();};$('li').append(b);});if(!$('li').children.length){const p=document.createElement('p');p.textContent='Nenhum indicador com esse nome.';$('li').append(p);}}
+function lista(){const q=nStr($('bs').value).trim();$('li').innerHTML='';let g='';IND.filter(i=>!q||q.split(/\s+/).every(w=>nStr(i.n+' '+i.g+' '+(i.k||'')).includes(w))).forEach(i=>{if(i.g!==g){g=i.g;const h=document.createElement('h3');h.textContent=g;$('li').append(h);}const b=document.createElement('button');b.textContent=i.n;b.setAttribute('aria-current',i.id===E.ind);b.onclick=()=>{E.ind=i.id;off={};E.sep=i.s?'s':'loja';if(i.m)E.med=i.m;else if(!i.so)E.med='v';E.modo='abs';if(i.linha)E.tipo='line';if(i.dre)dSel=null;$('dl').close();scrollTo(0,0);mostra();};$('li').append(b);});if(!$('li').children.length){const p=document.createElement('p');p.textContent='Nenhum indicador com esse nome.';$('li').append(p);}}
 $('ind').onclick=()=>{$('bs').value='';lista();$('dl').showModal();$('dl').scrollTop=0;};$('bs').oninput=lista;$('fx').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close();};
 $('d1').onchange=$('d2').onchange=()=>{if(!$('d1').value||!$('d2').value)return;E.de=$('d1').value;E.ate=$('d2').value;mostra();};
 $('at').onclick=()=>{Object.keys(prom).forEach(k=>delete prom[k]);Object.values(D).forEach(l=>{delete l._ok;});mostra().then(resto);};

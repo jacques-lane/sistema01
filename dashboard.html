@@ -292,26 +292,26 @@ body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--grafite);
 #folha-ponto-cabecalho{display:none;}
 th[data-ord]{cursor:pointer;user-select:none;}th[data-ord]:hover{color:var(--vf);}
 th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=ascending]::after{content:' ▲';opacity:1;}th[aria-sort=descending]::after{content:' ▼';opacity:1;}
-/* ---- Vitrine de Juquiá ---- */
-.vt{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start;color:#22301d}
-.vt-cn{flex:1.7 1 440px;min-width:0;max-width:780px;border-radius:16px;overflow:hidden;line-height:0}.vt-cn svg{display:block;width:100%;height:auto}.vt-cn text{font-family:Sora,sans-serif}
-.vt-la{flex:1 1 280px;min-width:0}
-@media(max-width:560px){.vt-cn,.vt-la{flex-basis:100%}}
-.vt-gr{cursor:pointer;outline:none}.vt-gr:focus-visible .r1{stroke:#83AB33;stroke-width:5}
-@keyframes vtc{from{transform:translateY(-26px);opacity:0}}.vt-p{animation:vtc .45s cubic-bezier(.2,.8,.3,1) backwards}@media(prefers-reduced-motion:reduce){.vt-p{animation:none}}
-.vt-res{font-size:17px;line-height:1.38;margin:0 0 10px;text-wrap:pretty}.vt-res b{color:#a84c00}
-.vt-it{border-top:1px solid #dfe3d8}.vt-it[data-on="1"]{background:#f5f7ef;margin:0 -10px;padding:0 10px;border-radius:10px}
-.vt-g{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:2px 12px;align-items:baseline;text-align:left;padding:11px 0;min-height:44px;font:inherit;font-size:14px;color:inherit;border:0;background:none;cursor:pointer}.vt-g:focus-visible{outline:3px solid #83AB33;outline-offset:-2px;border-radius:8px}
-.vt-g b{font-weight:600}.vt-q{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.vt-q i{font-style:normal;font-weight:400;font-size:13px;color:#5d6757}.vt-s{font-size:13px;width:80px;text-align:right;color:#5d6757}.vt-f .vt-q,.vt-f .vt-s{color:#a84c00}.vt-f .vt-s{font-weight:600}
-.vt-pr{padding:0 0 10px;font-size:13px;color:#5d6757}.vt-pr div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
-.vt-rg{font-size:12.5px;line-height:1.5;color:#5d6757;margin:12px 0 0;border-top:1px solid #dfe3d8;padding-top:10px}
+/* ---- Vitrines de Juquiá (30/12/2026: versão compacta) ---- */
+.vt{color:#22301d;max-width:640px;margin:0 auto}
+.vt-cn{line-height:0}.vt-cn svg{display:block;width:100%;height:auto}.vt-cn text{font-family:Sora,sans-serif}
+.vt-gr{cursor:pointer;outline:none}.vt-gr:hover .vt-al{fill:rgba(131,171,51,.09)}.vt-gr:focus-visible .vt-al{stroke:#83AB33;stroke-width:3}
+@keyframes vtc{from{transform:translateY(-18px);opacity:0}}.vt-p{animation:vtc .4s cubic-bezier(.2,.8,.3,1) backwards}@media(prefers-reduced-motion:reduce){.vt-p{animation:none}}
+.vt-res{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:12px;line-height:1.3}.vt-res b{color:#b45309;font-size:13px;margin-right:2px}.vt-res b.ok{color:#23702b}.vt-res span{background:#f7f3ea;border-radius:99px;padding:5px 10px;color:#5b4a2c}
+.vt-det{margin-top:10px;font-size:13px}.vt-det summary{cursor:pointer;color:#4c7a12;font-weight:600;font-size:12.5px;padding:8px 0;width:max-content}.vt-det summary:focus-visible{outline:3px solid #83AB33;border-radius:6px}
+.vt-it{border-top:1px solid #eceee7}.vt-it[data-on="1"]{background:#f7f9f1;margin:0 -10px;padding:0 10px;border-radius:10px}
+.vt-g{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:2px 12px;align-items:baseline;text-align:left;padding:9px 0;min-height:40px;font:inherit;font-size:13px;color:inherit;border:0;background:none;cursor:pointer}.vt-g:focus-visible{outline:3px solid #83AB33;outline-offset:-2px;border-radius:8px}
+.vt-g b{font-weight:500}.vt-q{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.vt-q i{font-style:normal;font-weight:400;font-size:12px;color:#5d6757}.vt-s{font-size:12px;width:74px;text-align:right;color:#5d6757}.vt-f .vt-q,.vt-f .vt-s{color:#b45309}
+.vt-pr{padding:0 0 10px;font-size:12.5px;color:#5d6757}.vt-pr div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.vt-rg{font-size:12px;line-height:1.5;color:#5d6757;margin:10px 0 0;border-top:1px solid #eceee7;padding-top:10px}
 /* ---- Flores de corte ---- */
-.ct-gr{flex:1.7 1 440px;min-width:0;max-width:780px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:5px;background:#5b3f28;border-radius:16px;padding:10px}
-.ct-cx{min-width:0;display:flex;flex-direction:column}.ct-l{grid-column:span 3}.ct-cx svg,.ct-cx canvas{display:block;width:100%;height:auto}
-.ct-et{flex:1;position:relative;background:#c69468 var(--aba,none) center/cover;box-shadow:0 -3px 6px #0005;padding:6px 8px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:1px;line-height:1.2;color:#2a1c0b}.ct-et b{font-size:12.5px;font-weight:600;overflow-wrap:break-word}.ct-et span{font-size:20px;font-weight:700;color:#12340D;font-variant-numeric:tabular-nums}.ct-et i{font-style:normal;font-weight:400;font-size:13px;color:#4a3820}.ct-et .ct-f{color:#7c1d00}
-@media(max-width:560px){.ct-gr{flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}}
-.ct-bt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.ct-bt button{font:inherit;font-size:13.5px;font-weight:600;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #c9d0be;background:#fff;color:#12340D;cursor:pointer}.ct-bt button:hover{background:#f5f7ef}.ct-bt button:focus-visible{outline:3px solid #83AB33;outline-offset:1px}
-.ct-li{list-style:none;margin:0;padding:0;font-size:14px}.ct-li li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #dfe3d8}.ct-li b{font-variant-numeric:tabular-nums}
+.ct-gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:10px 8px}
+.ct-cx{min-width:0}.ct-l{grid-column:span 3}.ct-cx canvas,.ct-cx>svg{display:block;width:100%;height:clamp(64px,7vw,84px);object-fit:cover;object-position:bottom;border-radius:8px}
+.ct-0{opacity:.5}
+.ct-et{padding:5px 1px 0;line-height:1.25}.ct-et span{display:block;font-size:11px;color:#5d6757;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ct-et b{font-size:14px;font-weight:700;color:#12340D;font-variant-numeric:tabular-nums}.ct-et i{font-style:normal;font-weight:400;font-size:11.5px;color:#8a9080}.ct-et .ct-f{color:#b45309}
+@media(max-width:560px){.ct-gr{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-cx canvas,.ct-cx>svg{height:74px}}
+.vt-res button{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid #d5dacb;background:#fff;color:#12340D;cursor:pointer}.vt-res button:hover{background:#f7f9f1}.vt-res button:focus-visible{outline:3px solid #83AB33;outline-offset:1px}
+.ct-li{list-style:none;margin:0;padding:0}.ct-li li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #eceee7}.ct-li b{font-weight:600;color:#b45309}
 </style>
 </head>
 <body>
@@ -410,8 +410,8 @@ th[data-ord]::after{content:' ⇅';opacity:.3;font-size:.85em;}th[aria-sort=asce
         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px;" id="ads-kpis"></div>
         <div id="ads-graf"><div class="empty">Carregando…</div></div><div id="ads-nota" style="font-size:11px;color:var(--light);margin-top:4px;"></div>
       </div>
-      <div class="cc" style="margin-bottom:20px;"><div class="ch"><div><div class="ct">🌿 Vitrine de Juquiá</div><div class="csb">Estoque de agora, sempre de Juquiá, mesmo com outra loja no filtro · toque numa planta para ver os produtos</div></div></div><div id="ch-vitrine"><div class="empty">Carregue os dados</div></div></div>
-      <div class="cc" style="margin-bottom:20px;"><div class="ch"><div><div class="ct">💐 Flores de corte de Juquiá</div><div class="csb">Estoque de agora em hastes, sempre de Juquiá · o ideal é o alerta mínimo do produto</div></div></div><div id="ch-corte"><div class="empty">Carregue os dados</div></div></div>
+      <div class="g2 vt-2"><div class="cc"><div class="ch"><div><div class="ct">Vitrine de plantas</div><div class="csb">Juquiá, estoque de agora</div></div></div><div id="ch-vitrine"><div class="empty">Carregue os dados</div></div></div>
+      <div class="cc"><div class="ch"><div><div class="ct">Flores de corte</div><div class="csb">Juquiá, estoque de agora em hastes</div></div></div><div id="ch-corte"><div class="empty">Carregue os dados</div></div></div></div>
       <div style="margin-bottom:20px;">
         <div class="cc"><div class="ch"><div><div class="ct">🕐 Horários de pico</div><div class="csb">8h–19h · fora agrupadas nas extremidades</div></div></div><div class="bc" id="ch-pico"><div class="empty">Carregue os dados</div></div></div>
       </div>
@@ -2360,61 +2360,46 @@ function petunia(n,k,R){const c=[['#a22bb0','#74177f'],['#e8437f','#b8235a']][k%
   return cuia('#b5623c','#99502f')+s}
 
 const PL={og:(n,k,R)=>orquidea('grande '+n,k,R),op:(n,k,R)=>orquidea('pequena '+n,k,R),ant:anturio,kal:kalanchoe,ros:minirosa,vio:violeta,jib:jiboia,sam:samambaia,pet:petunia};
-const T=[{g:['og','op'],y:300,b:[226,774],f:[196,804],h:196,e:[.86,.86],lado:[[262,500],[570,744]],dup:1},{g:['ant','kal'],y:570,b:[186,814],f:[166,834],h:186,e:[.82,.84],lado:[[214,468],[546,790]],dup:1},{g:['ros','vio'],y:826,b:[98,902],f:[44,956],h:128,e:[.9,.95],lado:[[146,462],[546,858]]}],PROF=84;
-const PD=[{g:'jib',i:0,x:86,y:150,t:34,r:352},{g:'sam',i:0,x:86,y:562,t:440,r:664},{g:'pet',i:0,x:914,y:150,t:34,r:246},{g:'pet',i:1,x:914,y:562,t:440,r:0}];
+const T=[{g:['og','op'],y:218,b:[330,870],f:[312,888],h:62,e:[.8,.86],lado:[[372,592],[662,836]]},{g:['ant','kal'],y:420,b:[262,938],f:[242,958],h:62,e:[.84,.86],lado:[[296,570],[646,908]]},{g:['ros','vio'],y:594,b:[194,1006],f:[172,1028],h:66,e:[.86,.92],lado:[[240,566],[634,960]],um:1}],PROF=54;
+const PD=[{g:'jib',i:0,x:82,r:352},{g:'sam',i:0,x:232,r:230},{g:'pet',i:0,x:958,r:236},{g:'pet',i:1,x:1112,r:236}];
 const qt=g=>D[g].reduce((s,x)=>s+x[1],0),e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 /* escolhe quais produtos aparecem no desenho: um de cada por vez, até encher */
 function fila(g,m){const ps=D[g].map(p=>[p[0],p[1]]),o=[];while(o.length<m&&ps.some(p=>p[1]>0))ps.forEach(p=>{if(o.length<m&&p[1]>0){o.push(p[0]);p[1]--}});return o}
 const abre=g=>`<g class="vt-gr" role="button" tabindex="0" data-g="${g}" aria-label="${G[g].n}: ${qt(g)} em estoque, vitrine cheia com ${G[g].m}">`;
 const cq=g=>qt(g)<G[g].m?'#a84c00':'#12340D';
 function cena(){
-  const an=primeira?'vt-p':'';primeira=false;
-  let s=`<svg viewBox="0 0 1000 1062" role="group" aria-label="Estante com o estoque de Juquiá"><defs>
-<linearGradient id="vtpa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dde2dd"/><stop offset=".55" stop-color="#efebe6"/><stop offset="1" stop-color="#f9f7f2"/></linearGradient>
-<linearGradient id="vttp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b89a70"/><stop offset="1" stop-color="#d3b98e"/></linearGradient>
-<linearGradient id="vtfr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b69466"/><stop offset=".12" stop-color="#a6865a"/><stop offset="1" stop-color="#7f6340"/></linearGradient>
-<filter id="vtju" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency=".9 .16" numOctaves="2" seed="4" result="a"/><feColorMatrix in="a" values="0 0 0 0 .25 0 0 0 0 .17 0 0 0 0 .08 0 0 0 .62 -.12"/><feComposite in2="SourceGraphic" operator="in"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge></filter>
-<filter id="vtso"><feGaussianBlur stdDeviation="7"/></filter></defs>
-<rect width="1000" height="1062" fill="url(#vtpa)"/><path d="M640 0L1000 0V520L300 1062H0V900Z" fill="#fff" opacity=".28"/>
-<path d="M0 985H1000V1062H0Z" fill="#d9d8d2"/><ellipse cx="500" cy="1042" rx="480" ry="16" fill="#5a4a30" opacity=".35" filter="url(#vtso)"/>`;
+  const an=primeira?'vt-p':'',k0=(raiz.clientWidth||600)<480?1.5:1;primeira=false;
+  const tx=(x,y,g)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${25*k0}" fill="#4b5244"><tspan font-weight="700" fill="${qt(g)<G[g].m?'#b45309':'#12340D'}">${qt(g)}</tspan><tspan fill="#8a9080">/${G[g].m}</tspan><tspan dx="9">${G[g].c}</tspan></text>`;
+  let s=`<svg viewBox="0 0 1200 724" role="group" aria-label="Estante com o estoque de Juquiá"><defs><linearGradient id="vttp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eadcc4"/><stop offset="1" stop-color="#f3e9d8"/></linearGradient><filter id="vtso" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><ellipse cx="600" cy="712" rx="440" ry="8" fill="#6b5a3c" opacity=".22" filter="url(#vtso)"/>`;
   T.forEach((t,ti)=>{
     const y=t.y,yf=y+PROF;
-    s+=`<g filter="url(#vtju)"><path d="M${t.f[0]} ${yf}L${t.f[1]} ${yf}L${t.f[1]-5} ${yf+t.h}Q500 ${yf+t.h+9} ${t.f[0]+5} ${yf+t.h}Z" fill="url(#vtfr)"/><path d="M${t.b[0]} ${y}H${t.b[1]}L${t.f[1]} ${yf}Q500 ${yf+5} ${t.f[0]} ${yf}Z" fill="url(#vttp)"/></g><path d="M${t.b[0]} ${y}H${t.b[1]}L${t.b[1]+7} ${y+14}H${t.b[0]-7}Z" fill="#3b2b12" opacity="${ti?.3:.1}"/>`;
+    s+=`<path d="M${t.b[0]} ${y}H${t.b[1]}L${t.f[1]} ${yf}H${t.f[0]}Z" fill="url(#vttp)"/><path d="M${t.f[0]} ${yf}H${t.f[1]}V${yf+t.h-8}Q${t.f[1]} ${yf+t.h} ${t.f[1]-8} ${yf+t.h}H${t.f[0]+8}Q${t.f[0]} ${yf+t.h} ${t.f[0]} ${yf+t.h-8}Z" fill="#e2d1b5"/>`;
     t.g.forEach((g,fi)=>{
-      /* "lado": cada planta ocupa uma metade do degrau; "dup": em duas fileiras */
-      const m=G[g].m,ps=fila(g,m),R=rnd(77+ti*37+fi*911),z=t.e[fi],L=[];
-      if(t.lado){const [a,b]=t.lado[fi];for(let k=0;k<m;k++)L.push(t.dup?{x:a+(b-a)*((k%(m/2))+(k<m/2?0:.5))/(m/2-.5),y:y+(k<m/2?26:70)}:{x:a+(b-a)*k/(m-1),y:y+58});
-        s+=abre(g)+`<rect x="${a-34}" y="${y-(t.dup?190:80)}" width="${b-a+68}" height="${t.dup?270:160}" fill="transparent"/>`}
-      else{const x0=t.b[0]+t.m-(fi?16:0),x1=t.b[1]-t.m+(fi?16:0);for(let k=0;k<m;k++)L.push({x:x0+(x1-x0)*k/(m-1),y:y+(fi?70:24)});
-        s+=abre(g)+`<rect x="${t.b[0]}" y="${fi?y+22:y-130}" width="${t.b[1]-t.b[0]}" height="${fi?60:150}" fill="transparent"/>`}
-      /* lugares cheios primeiro: da esquerda para a direita, então o vazio fica junto */
+      const m=G[g].m,ps=fila(g,m),R=rnd(77+ti*37+fi*911),z=t.e[fi],L=[],[a,b]=t.lado[fi],h=m/2;
+      for(let k=0;k<m;k++)L.push(t.um?{x:a+(b-a)*k/(m-1),y:y+38}:{x:a+(b-a)*((k%h)+(k<h?0:.5))/(h-.5),y:y+(k<h?17:46)});
+      s+=abre(g)+`<rect class="vt-al" x="${a-44}" y="${y-(ti?96:200)}" width="${b-a+88}" height="${(ti?96:200)+PROF+t.h}" rx="12" fill="transparent"/>`;
       L.forEach((l,i)=>{const pos=`<g transform="translate(${l.x.toFixed(1)} ${l.y})scale(${z})">`;
-        if(i>=ps.length){s+=pos+'<path d="M-27 -42H27L21 0H-21Z" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="3.4" stroke-dasharray="7 5" stroke-linejoin="round"/></g>';return}
-        s+=pos+`<ellipse cx="5" cy="1" rx="33" ry="7" fill="#2b1d08" opacity=".32"/><g class="${an}" style="animation-delay:${i*30+fi*120}ms"><g transform="scale(${R()>.5?1:-1} 1)">${PL[g](ps[i],i,R)}</g></g></g>`});
-      s+='</g>'});
-    s+=`<g class="vt-par" data-c="${t.lado?t.lado.map(a=>(a[0]+a[1])/2).join(' '):''}">`+t.g.map(g=>abre(g)+`<rect class="r0" rx="11" height="54" y="${yf+22}" fill="#2b1d08" opacity=".35"/><rect class="r1" rx="11" height="54" y="${yf+18}" fill="#fffdf7"/><text y="${yf+58}" font-size="38" font-weight="700" fill="${cq(g)}">${qt(g)}</text><text y="${yf+58}" font-size="25" fill="#5d6757">/${G[g].m}</text><text y="${yf+57}" font-size="29" font-weight="600" fill="#22301d">${G[g].c}</text></g>`).join('')+'</g>';
-  });
-  PD.forEach((p,j)=>{const ps=fila(p.g,G[p.g].m),tem=p.i<ps.length,esq=p.x<500,R=rnd(400+j*31),pr=esq?0:1000;
-    s+=abre(p.g)+`<rect x="${p.x-84}" y="${p.t-12}" width="168" height="380" fill="transparent"/><path d="M${pr} ${p.t}H${p.x+(esq?8:-8)}M${pr} ${p.t+34}Q${esq?34:966} ${p.t+30} ${esq?48:952} ${p.t}" stroke="#2f332d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M${p.x} ${p.t}V${p.t+16}M${p.x} ${p.t+16}L${p.x-42} ${p.y}M${p.x} ${p.t+16}L${p.x+42} ${p.y}M${p.x} ${p.t+16}V${p.y}" stroke="#6b6f66" stroke-width="2.4" fill="none"/><g transform="translate(${p.x} ${p.y})">`;
-    s+=tem?`<g class="${an}" style="animation-delay:${300+j*90}ms">${PL[p.g](ps[p.i],p.i,R)}</g>`:`<path d="M-44 -5H44Q40 44 0 46Q-40 44-44 -5Z" fill="#fff" fill-opacity=".45" stroke="#8a9080" stroke-width="3.4" stroke-dasharray="8 6" stroke-linejoin="round"/>`;
-    s+='</g>';
-    const ry=p.r?(tem||p.g!=='pet'?(p.g==='pet'?p.y+96:p.r):p.r-20):(tem?p.y+96:p.y+76);
-    s+=`<g transform="translate(${p.x} ${ry})"><rect x="-80" y="4" width="160" height="72" rx="11" fill="#2b1d08" opacity=".22"/><rect class="r1" x="-80" y="0" width="160" height="72" rx="11" fill="#fffdf7"/><text text-anchor="middle" y="28" font-size="26" font-weight="600" fill="#22301d">${G[p.g].c}</text><text text-anchor="middle" y="62" font-size="33" font-weight="700" fill="${cq(p.g)}">${qt(p.g)}<tspan font-size="23" font-weight="400" fill="#5d6757">/${G[p.g].m}</tspan></text></g></g>`});
-  raiz.querySelector('.vt-cn').innerHTML=s+'</svg>';medir();marca();
+        if(i>=ps.length){s+=pos+'<path d="M-22 -34H22L17 0H-17Z" fill="#fff" fill-opacity=".45" stroke="#b7a684" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/></g>';return}
+        s+=pos+`<ellipse cx="3" cy="1" rx="28" ry="5" fill="#6b5a3c" opacity=".2"/><g class="${an}" style="animation-delay:${i*26+fi*100}ms"><g transform="scale(${R()>.5?1:-1} 1)">${PL[g](ps[i],i,R)}</g></g></g>`});
+      s+=tx((a+b)/2,yf+t.h/2+9*k0,g)+'</g>'})});
+  PD.forEach((p,j)=>{const ps=fila(p.g,G[p.g].m),tem=p.i<ps.length,R=rnd(400+j*31),y=112;
+    s+=abre(p.g)+`<rect class="vt-al" x="${p.x-80}" y="0" width="160" height="${p.r+44}" rx="12" fill="transparent"/><path d="M${p.x} 0V26M${p.x} 26L${p.x-36} ${y}M${p.x} 26L${p.x+36} ${y}" stroke="#a9ada3" stroke-width="2" fill="none"/><g transform="translate(${p.x} ${y})scale(.86)">`;
+    s+=tem?`<g class="${an}" style="animation-delay:${300+j*90}ms">${PL[p.g](ps[p.i],p.i,R)}</g>`:`<path d="M-44 -5H44Q40 44 0 46Q-40 44-44 -5Z" fill="#fff" stroke="#b9beb0" stroke-width="2.4" stroke-dasharray="6 6" stroke-linejoin="round"/>`;
+    s+='</g>';if(p.i===0){const cx=p.g==='pet'?1035:p.x,ty=p.g==='pet'&&!tem?196:p.r;s+=`<text text-anchor="middle" fill="#4b5244" font-size="${k0>1?32:25}"><tspan x="${cx}" y="${ty}" font-weight="700" fill="${qt(p.g)<G[p.g].m?'#b45309':'#12340D'}">${qt(p.g)}</tspan><tspan fill="#8a9080">/${G[p.g].m}</tspan><tspan x="${cx}" y="${ty+(k0>1?36:29)}">${G[p.g].c}</tspan></text>`}s+='</g>'});
+  raiz.querySelector('.vt-cn').innerHTML=s+'</svg>';marca();
 }
-function medir(){if(!raiz)return;raiz.querySelectorAll('.vt-par').forEach(P=>{const gs=[...P.children].map(g=>{const T=[...g.querySelectorAll('text')],W=T.map(t=>t.getComputedTextLength());return{g,T,W,l:W[0]+W[1]+W[2]+48}}),tot=gs.reduce((a,b)=>a+b.l,0)+16;if(!gs[0].W[0])return;const C=P.dataset.c?P.dataset.c.split(' ').map(Number):0;let x=500-tot/2;gs.forEach((o,i)=>{if(C)x=C[i]-o.l/2;const r0=o.g.querySelector('.r0'),r1=o.g.querySelector('.r1');r0.setAttribute('x',x+3);r1.setAttribute('x',x);[r0,r1].forEach(r=>r.setAttribute('width',o.l));o.T[0].setAttribute('x',x+17);o.T[1].setAttribute('x',x+17+o.W[0]);o.T[2].setAttribute('x',x+31+o.W[0]+o.W[1]);x+=o.l+16})})}
 function lista(){
   const K=Object.keys(G),f=K.filter(g=>qt(g)<G[g].m).map(g=>{const x=G[g].m-qt(g);return x+' '+(x===1?G[g].s:G[g].p)});
-  raiz.querySelector('.vt-res').innerHTML=f.length?`Para encher a vitrine, ${f.length===1&&/^1 /.test(f[0])?'falta':'faltam'} <b>${f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:f[0]}</b>.`:'A vitrine está cheia.';
+  raiz.querySelector('.vt-res').innerHTML=f.length?`<b>${f.length===1&&/^1 /.test(f[0])?'Falta':'Faltam'}</b> ${f.map(x=>`<span>${x}</span>`).join('')}`:'<b class="ok">Vitrine cheia</b>';
   raiz.querySelector('.vt-li').innerHTML=K.map(g=>{const n=qt(g),m=G[g].m,on=sel===g;return `<div class="vt-it" data-on="${on?1:0}"><button type="button" class="vt-g${n<m?' vt-f':''}" data-k="${g}" aria-expanded="${on}"><b>${G[g].n}</b><span class="vt-q">${n}<i>/${m}</i></span><span class="vt-s">${n<m?(m-n===1?'falta 1':'faltam '+(m-n)):n>m?(n-m===1?'sobra 1':'sobram '+(n-m)):'cheio'}</span></button>${on?`<div class="vt-pr">${D[g].map(p=>`<div><span>${e(p[0])}</span><span>${p[1]>0?p[1]:'acabou'}</span></div>`).join('')||'Nenhum produto cadastrado.'}</div>`:''}</div>`}).join('');
 }
-function marca(){raiz.querySelectorAll('.vt-gr .r1').forEach(r=>{const on=r.closest('.vt-gr').dataset.g===sel;r.setAttribute('stroke',on?'#83AB33':'none');r.setAttribute('stroke-width',5)})}
-function esc(g){sel=sel===g?'':g;marca();lista()}
+function marca(){raiz.querySelectorAll('.vt-al').forEach(r=>r.setAttribute('fill',r.parentNode.dataset.g===sel?'rgba(131,171,51,.18)':'transparent'))}
+function esc(g){sel=sel===g?'':g;if(sel)raiz.querySelector('.vt-det').open=true;marca();lista()}
 function monta(el){raiz=el;primeira=true;
-  el.innerHTML='<div class="vt"><div class="vt-cn"></div><div class="vt-la"><p class="vt-res"></p><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Nas orquídeas pequenas conta só a "Orquídea Pequena"; nas grandes contam grande, média, azul e calatéia; grapete e baby não entram. Mini rosa não conta a de saquinho. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Samambaia conta só a americana. Plantas "sem flor" não entram.</p></div></div>';
+  el.innerHTML='<div class="vt"><div class="vt-cn"></div><p class="vt-res"></p><details class="vt-det"><summary>Ver lista e regras</summary><div class="vt-li"></div><p class="vt-rg">Cada planta do desenho é uma unidade do estoque de Juquiá, e o contorno tracejado é um lugar vazio. O segundo número é a quantidade que deixa a vitrine cheia. Nas orquídeas pequenas conta só a "Orquídea Pequena"; nas grandes contam grande, média, azul e calatéia; grapete e baby não entram. Mini rosa não conta a de saquinho. Kalanchoê não conta mini nem grande. Jiboia não conta mini. Samambaia conta só a americana. Plantas "sem flor" não entram.</p></details></div>';
   el.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const k=b.dataset.k;esc(k);const n=el.querySelector(`[data-k="${k}"]`);if(n)n.focus({preventScroll:true});return}const g=ev.target.closest('.vt-gr');if(g)esc(g.dataset.g)};
   el.onkeydown=ev=>{const g=ev.target.closest('.vt-gr');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();esc(g.dataset.g)}};
-  if(document.fonts)document.fonts.ready.then(medir);if(window.ResizeObserver)new ResizeObserver(medir).observe(el);}
+  let lg=0;if(window.ResizeObserver)new ResizeObserver(()=>{const n=el.clientWidth<480;if(el.clientWidth&&n!==lg&&ult){lg=n;cena()}}).observe(el);}
 /* itens: [[nome, quantidade], ...] só de Juquiá */
 function render(el,itens){
   if(raiz!==el||!el.querySelector('.vt'))monta(el),ult='';
@@ -2460,7 +2445,8 @@ function pinta(cv,c,frac){
   const al=borra(a,w,h,1),so=borra(a,w,h,7);
   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,j=Math.max(0,yy-7)*w+Math.max(0,xx-4),A=al[i],e=1-.55*so[j];for(let k=0;k<3;k++)v[i*4+k]=v[i*4+k]*e*(1-A)+ch[i*4+k]*A}
   g.putImageData(vz,0,0)}
-let L=[],cheio=false,raiz=null,ult='';
+const cur=n=>n.replace(/ de corte$/i,'').replace(/^Rosas rosas /i,'Rosas ').replace(/^Astromelia/,'Astromélia').replace(/ (Branca|Variadas)$/,x=>x.toLowerCase()); // nome curto só na tela
+let aberta=false,L=[],cheio=false,raiz=null,ult='';
 function caixa(p,ix){
   const larg=p.m>40,W=larg?620:200,H=184,n=Math.min(p.m,120),q=cheio?n:Math.min(n,Math.round(p.q*n/p.m)),des=(TIPOS.find(t=>t[0].test(N(p.n)))||[0,campo])[1],R=rnd(911+ix*137);
   const ax=26,ay=26,aw=W-52,ah=H-50,li=Math.max(1,Math.round(Math.sqrt(n*ah/aw))),pts=[];
@@ -2475,9 +2461,11 @@ function render(el,itens){
   const h=JSON.stringify([L,cheio]);if(raiz===el&&h===ult)return;raiz=el;ult=h;
   if(!L.length){el.innerHTML='<p class="ct-res">Nenhuma flor de corte de Juquiá tem alerta mínimo preenchido na aba Estoque.</p>';return}
   const tot=L.reduce((a,p)=>a+p.m,0),tem=L.reduce((a,p)=>a+p.q,0),F=L.filter(p=>p.q<p.m),falta=F.reduce((a,p)=>a+p.m-p.q,0);
-  el.innerHTML=`<div class="vt"><div class="ct-gr">${L.map((p,i)=>{const q=cheio?p.m:p.q;return `<div class="ct-cx${(cel(p.n)?cel(p.n)[2]>1:p.m>40)?' ct-l':''}" role="img" aria-label="${e(p.n)}: ${p.q} de ${p.m} hastes">${cel(p.n)?`<canvas data-i="${i}" width="${CW*cel(p.n)[2]}" height="${CH}" aria-hidden="true"></canvas>`:caixa(p,i)}<div class="ct-et"><b>${e(p.n)}</b><span class="${q<p.m?'ct-f':''}">${q}<i>/${p.m}</i></span></div></div>`}).join('')}</div>
-<div class="vt-la"><p class="vt-res">${cheio?'Simulação com todas as caixas cheias.':falta?`Faltam <b>${falta} hastes</b> para completar as flores de corte.`:'As flores de corte estão completas.'}</p><div class="ct-bt"><button type="button" data-ct="v" aria-pressed="${cheio}">${cheio?'Ver como está hoje':'Ver como fica cheio'}</button>${F.length?'<button type="button" data-ct="c">Copiar lista de compra</button>':''}</div>${F.length?`<ul class="ct-li">${F.slice().sort((a,b)=>(b.m-b.q)-(a.m-a.q)).map(p=>`<li><span>${e(p.n)}</span><b>${p.m-p.q}</b></li>`).join('')}</ul>`:''}<p class="vt-rg">A caixa enche na proporção do estoque de Juquiá: 40 de 80 hastes mostram metade das flores da foto. A quantidade exata é o número na aba. Entram os produtos da categoria "Flor de Corte" com alerta mínimo preenchido, e o ideal de cada um é esse alerta mínimo. Hoje há ${tem} de ${tot} hastes.</p></div></div>`;
-  if(typeof CORTE_FOTOS!=='undefined'){el.style.setProperty('--aba','url('+CORTE_FOTOS.aba+')');carrega().then(()=>{if(ult!==h)return;el.querySelectorAll('canvas[data-i]').forEach(c=>{const p=L[+c.dataset.i];pinta(c,cel(p.n),cheio?1:p.q/p.m)})})}
+  el.innerHTML=`<div class="vt"><div class="ct-gr">${L.map((p,i)=>{const q=cheio?p.m:p.q;return `<div class="ct-cx${(cel(p.n)?cel(p.n)[2]>1:p.m>40)?' ct-l':''}" role="img" aria-label="${e(p.n)}: ${p.q} de ${p.m} hastes">${cel(p.n)?`<canvas data-i="${i}" class="${q?'':'ct-0'}" width="${CW*cel(p.n)[2]}" height="${CH}" aria-hidden="true"></canvas>`:caixa(p,i)}<div class="ct-et"><span>${e(cur(p.n))}</span><b class="${q<p.m?'ct-f':''}">${q}<i>/${p.m}</i></b></div></div>`}).join('')}</div>
+<p class="vt-res">${cheio?'<b class="ok">Simulação com tudo cheio</b>':falta?`<b>${falta===1?'Falta':'Faltam'} ${falta} ${falta===1?'haste':'hastes'}</b> <span>${tem} de ${tot} em estoque</span>`:'<b class="ok">Flores de corte completas</b>'}<button type="button" data-ct="v" aria-pressed="${cheio}">${cheio?'Ver como está hoje':'Ver cheio'}</button>${F.length?'<button type="button" data-ct="c">Copiar lista de compra</button>':''}</p>
+<details class="vt-det"${aberta?' open':''}><summary>Ver lista e regras</summary>${F.length?`<ul class="ct-li">${F.slice().sort((a,b)=>(b.m-b.q)-(a.m-a.q)).map(p=>`<li><span>${e(p.n)}</span><b>faltam ${p.m-p.q}</b></li>`).join('')}</ul>`:''}<p class="vt-rg">A caixa enche na proporção do estoque de Juquiá: 40 de 80 hastes mostram metade das flores da foto. A quantidade exata é o número abaixo da caixa. Entram os produtos da categoria "Flor de Corte" com alerta mínimo preenchido, e o ideal de cada um é esse alerta mínimo.</p></details></div>`;
+  el.querySelector('details').ontoggle=ev=>{aberta=ev.target.open};
+  if(typeof CORTE_FOTOS!=='undefined'){carrega().then(()=>{if(ult!==h)return;el.querySelectorAll('canvas[data-i]').forEach(c=>{const p=L[+c.dataset.i];pinta(c,cel(p.n),cheio?1:p.q/p.m)})})}
   el.onclick=ev=>{const b=ev.target.closest('[data-ct]');if(!b)return;if(b.dataset.ct==='v'){cheio=!cheio;render(el);const n=el.querySelector('[data-ct=v]');if(n)n.focus({preventScroll:true});return}
     const t='Flores de corte para comprar (Juquiá):\n'+F.map(p=>'- '+p.n+': '+(p.m-p.q)+' hastes').join('\n'),ok=()=>{b.textContent='Lista copiada'},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(x){}a.remove();b.textContent=k?'Lista copiada':'Não consegui copiar'};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,alt);else alt()};
